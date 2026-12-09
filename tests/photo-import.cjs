@@ -3,7 +3,7 @@ const path=require('node:path'),html=fs.readFileSync(path.join(__dirname,'../ind
 function harness(){const nodes=new Map();const get=id=>{if(!nodes.has(id))nodes.set(id,{files:[],value:'',innerHTML:'',disabled:false,textContent:'',classList:{toggle(){}},setAttribute(){},querySelector:()=>({prepend(){}}),querySelectorAll:()=>[],close(){this.closed=true;}});return nodes.get(id);};
  const names=['쌀 농장','누에 숲','고령토 채석장','실 가공소','점토 가공소','비단 작업장','도자기 작업장'];let saves=0;
  const e={window:{},document:{getElementById:get,createElement:()=>({}),querySelector:get,querySelectorAll:()=>[]},state:Object.fromEntries(names.map(n=>[n,{lv:1,bldgs:1,mode:'30분',hours:'',stock:99}])),details:{},planState:{currencyStock:9,homes:{smallHome:{lv:1,count:1}},buildingOverrides:{'쌀 농장':90}},wStock:{silk:99,porc:99},CITY_PLAN_DATA:{homeProduction:{smallHome:{name:'소형 주택'},mediumHome:{name:'중형 주택'},premiumHome:{name:'호화 주택'}}},escapeText:s=>String(s),parseCompactNumber:s=>{const m=s.replace(/,/g,'').match(/^(\d+(?:\.\d+)?)([KM])?$/i);return m?Number(m[1])*(m[2]?.toUpperCase()==='K'?1000:m[2]?.toUpperCase()==='M'?1e6:1):NaN;},normalizedDetailMode:(b,lv,m)=>lv===1?'1분':m,syncUIFromState(){},renderAll(){},saveState(){saves++;}};
- vm.createContext(e);vm.runInContext(html.slice(html.indexOf('function parseCompactNumber('),html.indexOf('function fmtCompactInput(')),e);vm.runInContext(fs.readFileSync(path.join(__dirname,'../photo-import.js'),'utf8').replace(/\}\)\(\);\s*$/,'window.api={quantity,matchBuilding,parseStockLines,parseBuildingLines,mergeFindings,dedupePhotoPages,addMissing,apply,render,setRows:r=>findings=r,getRows:()=>findings};})();'),e);
+ vm.createContext(e);vm.runInContext(html.slice(html.indexOf('function parseCompactNumber('),html.indexOf('function fmtCompactInput(')),e);vm.runInContext(fs.readFileSync(path.join(__dirname,'../photo-import.js'),'utf8').replace(/\}\)\(\);\s*$/,'window.api={quantity,matchBuilding,parseStockLines,parseBuildingLines,classifyPhotoLines,mergeFindings,dedupePhotoPages,addMissing,apply,render,setRows:r=>findings=r,getRows:()=>findings};})();'),e);
  return {e,get,api:e.window.api,saves:()=>saves,select(rows){e.window.api.setRows(rows);get('photoReview').querySelectorAll=()=>rows.map((r,i)=>({dataset:{photoCheck:i}}));rows.forEach((r,i)=>get('[data-photo-value="'+i+'"]').value=String(r.value??''));}};
 }
 const card=(group,building,lv,count,source='a')=>['lv','count'].map((field,i)=>({kind:'building',group,building,field,value:i?count:lv,source}));
@@ -72,4 +72,23 @@ test('two selected rows for the same building level cannot double its count',()=
  h.select([...card('a','쌀 농장',3,5),...card('b','쌀 농장',3,5)]);
  h.api.apply();
  assert.equal(h.saves(),0);
+});
+
+test('mixed photo selection classifies stock and building OCR results independently',()=>{
+ const {api}=harness();
+ assert.equal(api.classifyPhotoLines([{text:'쌀 농장 Lv.5 x2'}])[0].kind,'building');
+ const stocks=api.classifyPhotoLines([{text:'쌀 농장'},{text:'오수전 25,000'}]);
+ assert.equal(stocks.length,1);
+ assert.equal(stocks[0].kind,'stock');
+ assert.equal(stocks[0].value,25000);
+ assert.equal(api.classifyPhotoLines([{text:'알 수 없는 화면'}]).length,0);
+});
+test('multiple stock photos retain one review row per resource and expose conflicting values',()=>{
+ const {api}=harness();
+ const stock=(value,source)=>({kind:'stock',target:'currency',source,value,needsReview:true});
+ api.mergeFindings([stock(30000,'photo_0'),stock(30000,'photo_1'),stock(31000,'photo_2')]);
+ const rows=api.getRows();
+ assert.equal(rows.length,1);
+ assert.equal(rows[0].needsReview,true);
+ assert.deepEqual(Array.from(rows[0].candidates),[30000,31000]);
 });

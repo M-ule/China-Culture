@@ -279,6 +279,34 @@ button.info-tip.unavailable-value{border:0!important;border-radius:3px;backgroun
   #goalSummary > .metric:first-child .info-tip {--goal-help-size:22px;}
 }
 </style>
+<style>
+/* Keep the mobile photo entry and narrow-screen controls consistent. */
+#photoImportDialog .photo-files {grid-template-columns:minmax(0,1fr);}
+#photoImportDialog .photo-file label {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:6px;
+}
+#photoImportDialog #photoFiles {width:100%;max-width:100%;min-height:48px;}
+#photoImportDialog .photo-scan-actions button {min-height:44px;}
+#photoImportDialog #photoStatus:empty {display:none;}
+@media(max-width:400px) {
+  #panel-prod :is(#prodSettings,#productionSettings) :is(.control-field,.production-field,label):has(> :is(#wonder,#wonderName)) {
+    grid-template-columns:minmax(0,1fr);
+    gap:6px;
+  }
+  #panel-prod :is(#prodSettings,#productionSettings) :is(#wonder,#wonderName) {
+    width:100%!important;
+    max-width:none!important;
+    font-size:16px;
+  }
+}
+@media(max-width:720px) {
+  :is(#panel-city,#panel-plan) :is(.research-filter button,.currency-quests > summary,#resetCityBuildings,#buildingReset,#cityBuildingReset) {min-height:44px;}
+  :is(#panel-city,#panel-plan) .currency-quests > summary {align-content:center;}
+  #photoImportDialog .photo-scan-actions button {flex:1 1 0;min-width:0;}
+}
+</style>
 </head>
 <body><main>
 <h1>중국 문명 시뮬레이터</h1>
@@ -464,7 +492,7 @@ button.info-tip.unavailable-value{border:0!important;border-radius:3px;backgroun
   </section>
 </div>
 
-<dialog id="photoImportDialog" aria-labelledby="photoImportTitle"><div class="modalhead"><h2 id="photoImportTitle">게임 사진으로 입력</h2><button id="photoImportClose" type="button">닫기</button></div><p class="photo-description">가로형 게임 사진을 분석한 뒤 적용할 값을 선택하세요. 사진은 외부 서버로 전송하지 않습니다.</p><div class="photo-files"><div class="photo-file"><label for="photoBuildings">건물 목록 화면 (최대 2장)<input id="photoBuildings" type="file" accept="image/*" multiple></label><small class="photo-description">목록을 나눠 촬영한 2장을 함께 선택할 수 있습니다. 겹치는 건물은 한 번만 집계하며, 수량이 다르면 확인을 요청합니다.</small><button id="photoBuildingsClear" type="button" disabled>건물 사진 삭제</button></div><div class="photo-file"><label for="photoStocks">생산물·보유 자원 화면<input id="photoStocks" type="file" accept="image/*"></label><button id="photoStocksClear" type="button" disabled>자원 사진 삭제</button></div></div><div class="bar"><button id="photoScan" type="button">사진 분석</button><button id="photoReset" type="button" disabled>사진 입력 초기화</button><span class="status" id="photoStatus" role="status" aria-live="polite">한 종류의 사진만 올려도 됩니다.</span></div><div id="photoReview" class="photo-review"></div><p class="photo-description">선택한 건물의 기존 구성을 사진의 레벨·수량으로 교체합니다. 생산 주기와 운영 시간은 기존 설정을 사용합니다.</p><div class="bar"><button id="photoApply" type="button" disabled>확인한 값 적용</button></div></dialog>
+<dialog id="photoImportDialog" aria-labelledby="photoImportTitle"><div class="modalhead"><h2 id="photoImportTitle">게임 사진으로 입력</h2><button id="photoImportClose" type="button">닫기</button></div><p class="photo-description">건물 목록과 보유량 화면을 한 번에 선택하세요. 분석한 값은 확인 후 적용할 수 있습니다. 가로형 게임 사진을 올려 주세요. 목록을 나눠 찍어도 겹치는 건물은 한 번만 집계합니다.</p><div class="photo-files"><div class="photo-file"><label for="photoFiles">게임 사진<input id="photoFiles" type="file" accept="image/*" multiple></label></div></div><div class="bar photo-scan-actions"><button id="photoScan" type="button">사진 분석</button><button id="photoReset" type="button" disabled>선택 초기화</button><span class="status" id="photoStatus" role="status" aria-live="polite"></span></div><div id="photoReview" class="photo-review"></div><p class="photo-description">사진에 나온 레벨의 건물 수를 갱신합니다. 기존 생산 주기와 운영 시간은 유지됩니다.</p><div class="bar"><button id="photoApply" type="button" disabled>확인한 값 적용</button></div></dialog>
 <script src="resource-quests.js?v=20261209f"></script>
 <script>
 // Heroes of History Wiki, Allied Cultures → Quests, all three China events.
@@ -787,7 +815,7 @@ function powerRow(a,index){const shown=a.diff===null?null:Math.round(a.diff*10)/
 function renderPower(){const order=['쌀 농장','누에 숲','고령토 채석장','실 가공소','점토 가공소','비단 작업장','도자기 작업장'],needs=targetProductionNeeds();document.querySelector('#tPower tbody').innerHTML=order.map((b,i)=>powerRow(powerAdjustment(b,needs),i)).join('');}
 function conversionModes(building){if(isContinuousBuilding(building))return ['연속'];if(detailEnabled(building)){const modes=[...new Set(details[building].rows.filter(r=>(parseFloat(r.count)||0)>0&&r.mode).map(r=>r.mode))];if(modes.length)return modes.sort((a,b)=>({'1분':1,'5분':5,'30분':30,'1시간':60,'2시간':120}[a]||999)-({'1분':1,'5분':5,'30분':30,'1시간':60,'2시간':120}[b]||999));}return [state[building].mode];}
 function conversionRatio(building,lv,mode){const realMode=isContinuousBuilding(building)?'연속(6시간 기준)':mode,base=powerBenchmarkRate(building),rate=powerConfigRate(building,lv,realMode);return base>0&&rate>0?rate/base:null;}
-function conversionRow(building,mode,rowCls='',rowspan=1,showName=true){const shownMode=isContinuousBuilding(building)?'연속':mode,ratios=[1,2,3,4,5,6].map(lv=>conversionRatio(building,lv,mode)),classes=[rowCls,!showName?'conversion-continuation':''].filter(Boolean).join(' '),nameCell=showName?'<td class="conversion-item"'+(rowspan>1?' rowspan="'+rowspan+'"':'')+'>'+displayName(building)+'</td>':'';return '<tr'+(classes?' class="'+classes+'"':'')+'>'+nameCell+'<td class="calc">'+shownMode+'</td>'+ratios.map(r=>'<td class="num calc">'+(r===null?unavailableHelp('이 레벨에는 해당 생산 방식이 없습니다.'):fmtPower(r*100))+'</td>').join('')+'</tr>';}
+function conversionRow(building,mode,rowCls='',rowspan=1,showName=true){const shownMode=isContinuousBuilding(building)?'연속':mode,ratios=[1,2,3,4,5,6].map(lv=>conversionRatio(building,lv,mode)),classes=[rowCls,!showName?'conversion-continuation':''].filter(Boolean).join(' '),nameCell=showName?'<td class="conversion-item"'+(rowspan>1?' rowspan="'+rowspan+'"':'')+'>'+displayName(building)+'</td>':'';return '<tr'+(classes?' class="'+classes+'"':'')+'>'+nameCell+'<td class="calc">'+shownMode+'</td>'+ratios.map(r=>'<td class="num calc">'+(r===null?'—':fmtPower(r*100))+'</td>').join('')+'</tr>';}
 function renderConversion(){const order=['쌀 농장','누에 숲','고령토 채석장','실 가공소','점토 가공소','비단 작업장','도자기 작업장'],rows=[];order.forEach((b,i)=>{const modes=conversionModes(b);modes.forEach((m,j)=>rows.push(conversionRow(b,m,(i===3||i===5)&&j===0?'divider-top':'',modes.length,j===0)));});document.querySelector('#tConvert tbody').innerHTML=rows.join('');}
 function renderWonderContext(){const base=document.getElementById('wonderBaseHDisplay'),ctx=document.getElementById('wonderContext');if(base)base.textContent=fmtHours(settings.baseH)+' h';if(ctx)ctx.innerHTML='<span>불가사의</span><span class="wonder-context-value">'+settings.wonder+'</span><span>보너스</span><span class="wonder-context-value">Lv.'+settings.wLv+'</span>'; }
 function finalRequiredHours(building,need,stock){const shortfall=Math.max(0,need-stock);if(shortfall<=0)return 0;if(detailEnabled(building))return timeToProduceAmount(building,shortfall);const s=state[building],p=baseOutput(building);if(!p||s.bldgs<=0||p.out<=0)return null;const perCycle=p.out*s.bldgs;const cycles=Math.ceil(shortfall/perCycle-1e-12);return cycles*p.min/60;}
@@ -1106,7 +1134,7 @@ wonderSettings:'현재 레벨 다음부터 목표 레벨까지 필요한 상품�
 goalCard:'설정한 운영 시간 기준으로 목표에 필요한 상품이 얼마나 남거나 부족한지 확인합니다.',
 sleepCard:'취침 전에 예약 생산에 필요한 원료를 확보할 수 있는지 확인합니다. 현재 보유량과 취침 전 생산·소비를 반영합니다.',
 powerCard:'설정한 운영 시간 안에 목표량을 만들 수 있는지 비교합니다. 보유량을 반영하고, 목표량을 넘는 상품 생산분은 제외합니다.',
-conversionCard:'Lv6 건물 1채의 생산력을 100으로 비교합니다. 가공소·작업장은 30분 생산을 기준으로 합니다.',
+conversionCard:'Lv6 건물 1채의 생산력을 100으로 비교합니다. 가공소·작업장은 30분 생산을 기준으로 합니다. —는 해당 레벨에서 사용할 수 없는 생산 방식입니다.',
 cityOverviewCard:'입력한 건물 구성의 일꾼과 영토 사용량을 확인합니다. 실제 건물 배치 모양은 고려하지 않습니다.',
 currencyCard:'현재 보유량에 예상 생산량을 더하고, 사용 계획에 필요한 비용을 차감합니다.',
 buildingComposition:'생산 건물 수는 생산 계산기와 연동됩니다. 직접 입력한 건물 수가 있으면 그 값을 우선 적용합니다.',
@@ -1508,6 +1536,6 @@ refreshUI();
 
 
 </script>
-<script src="photo-import.js?v=20261106-4" defer></script>
+<script src="photo-import.js?v=20261209-mobile" defer></script>
 <script src="update-check.js?v=20261123"></script></body>
 </html>
