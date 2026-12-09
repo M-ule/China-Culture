@@ -239,13 +239,11 @@ button.info-tip.unavailable-value{border:0!important;border-radius:3px;backgroun
 .quest-reward-unavailable{margin:8px 0 12px;font-size:13px;color:var(--muted,var(--blue));line-height:1.5;word-break:keep-all}
 .quest-reward-unavailable[hidden]{display:none}
 
-.resource-quests[hidden],.resource-quest-totals[hidden]{display:none}
-.resource-quests>summary{font-size:16px;font-weight:700;cursor:pointer}
-.resource-quests>p{font-size:13px;line-height:1.5;word-break:keep-all}
-.resource-quests a{color:inherit;text-decoration:underline}
-.resource-quest-list>details{border-top:1px solid var(--line)}
-.resource-quest-list summary{padding:10px 0;cursor:pointer;font-weight:700}
-.resource-quest-list .quest-reward-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:6px;margin:0 0 10px}
+.resource-quests[hidden],.currency-quests[hidden],.resource-quest-totals[hidden]{display:none}
+.resource-quests h2{margin:0}
+.resource-quest-totals,.currency-quest-help{font-size:13px;line-height:1.5;word-break:keep-all}
+.currency-quests{margin:12px 0}
+.currency-quests>summary{font-size:16px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body><main>
@@ -263,12 +261,14 @@ button.info-tip.unavailable-value{border:0!important;border-radius:3px;backgroun
   </div>
   <div id="bonusSummary" class="summary production-summary"></div><div class="bonus-box" id="bonusBox" hidden></div>
 </section>
-<details id="resourceQuestPanel" class="card resource-quests" hidden>
- <summary>기초·중간 자원 퀘스트 보상</summary>
- <p>체크한 보상 수량은 불가사의 계산기의 보유량에 반영됩니다. 이미 받은 보상은 현재 보유량에 입력하세요. <a href="https://heroesofhistory.wiki/allied-cultures#quests" target="_blank" rel="noopener noreferrer">위키 퀘스트</a></p>
+<section id="resourceQuestPanel" class="card resource-quests" hidden>
+ <h2>기초·중간 자원 퀘스트 보상</h2>
+ <div class="quest-rewards">
+  <div class="quest-reward-options" role="group" aria-label="기초·중간 자원 퀘스트 보상"></div>
+  <button type="button" class="info-tip" data-tip="체크한 보상 수량은 불가사의 계산기의 보유량에 반영됩니다. 이미 받은 보상은 현재 보유량에 입력하세요." data-help-label="자원 퀘스트 보상" aria-label="자원 퀘스트 보상 설명">i</button>
+ </div>
  <p class="resource-quest-totals" aria-live="polite" hidden></p>
- <div class="resource-quest-list"></div>
-</details>
+</section>
 <section class="card" id="resourceCard">  <div class="section-title-row"><div class="production-section-title"><h2>기초 자원</h2><span id="baseResourceDetailSummary" class="detail-summary">기본 설정 사용</span></div><div class="detail-actions"><button id="baseResourceDetailOpen" class="detail-open-btn" type="button">기초 자원 상세 설정</button></div></div>
   <div class="table-wrap"><table id="t1"><thead><tr><th>자원</th><th>레벨</th><th>생산 방식</th><th>건물 수</th><th>운영 시간(h)</th><th>현재 보유량</th><th>잔여/부족</th><th>소요 시간</th><th>예상 생산량</th><th>필요량</th></tr></thead><tbody></tbody></table></div></section>
 <section class="card" id="intermediateCard">  <div class="section-title-row"><div class="production-section-title"><h2>중간 자원</h2><span id="intermediateDetailSummary" class="detail-summary">기본 설정 사용</span></div><div class="detail-actions"><button id="intermediateDetailOpen" class="detail-open-btn" type="button">중간 자원 상세 설정</button></div></div>
@@ -347,7 +347,15 @@ button.info-tip.unavailable-value{border:0!important;border-radius:3px;backgroun
   <input id="planProgressOverride" data-plan-field="progressOverride" type="hidden" value="0">
   <div id="planProgressFallbackRow" hidden></div>
   <div class="plan-progress-warning" id="planProgressWarning">보너스 적용 레벨과 자동 연동되며, Lv.2·7·13·17·24의 확장 보상을 누적 반영합니다.</div>
-</section><section class="card" id="currencyCard"><div class="section-title-row"><h2>오수전 현황·사용 계획</h2></div>    <div class="plan-overview-block">
+</section><section class="card" id="currencyCard"><div class="section-title-row"><h2>오수전 현황·사용 계획</h2></div>
+<details id="currencyQuestPanel" class="currency-quests" hidden>
+ <summary>오수전 퀘스트 보상</summary>
+ <p class="currency-quest-help">체크한 보상은 도시 관리의 확보 금액에 반영됩니다. 이미 받은 보상은 현재 보유량에 입력하세요.</p>
+ <div class="quest-rewards">
+  <div class="quest-reward-options" role="group" aria-label="오수전 퀘스트 보상"></div>
+ </div>
+ <p class="resource-quest-totals" aria-live="polite" hidden></p>
+</details>    <div class="plan-overview-block">
       <div class="table-wrap"><table id="tCurrency"><thead><tr><th colspan="2" scope="colgroup" class="city-heading">오수전 현황</th></tr></thead><tbody>
         <tr class="plan-input-row"><td>현재 보유량</td><td class="input-cell"><input id="planCurrencyStock" data-plan-field="currencyStock" type="text" inputmode="decimal" autocomplete="off" value="0" placeholder="예: 100K, 1.2M"></td></tr>
         <tr class="plan-input-row"><td>시간당 생산량</td><td class="input-cell"><input id="planCurrencyPerHourInput" data-plan-field="currencyPerHour" type="number" inputmode="decimal" min="0" step="any" value="0"></td></tr>
@@ -427,7 +435,7 @@ button.info-tip.unavailable-value{border:0!important;border-radius:3px;backgroun
 </div>
 
 <dialog id="photoImportDialog" aria-labelledby="photoImportTitle"><div class="modalhead"><h2 id="photoImportTitle">게임 사진으로 입력</h2><button id="photoImportClose" type="button">닫기</button></div><p class="photo-description">가로형 게임 사진을 분석한 뒤 적용할 값을 선택하세요. 사진은 외부 서버로 전송하지 않습니다.</p><div class="photo-files"><div class="photo-file"><label for="photoBuildings">건물 목록 화면 (최대 2장)<input id="photoBuildings" type="file" accept="image/*" multiple></label><small class="photo-description">목록을 나눠 촬영한 2장을 함께 선택할 수 있습니다. 겹치는 건물은 한 번만 집계하며, 수량이 다르면 확인을 요청합니다.</small><button id="photoBuildingsClear" type="button" disabled>건물 사진 삭제</button></div><div class="photo-file"><label for="photoStocks">생산물·보유 자원 화면<input id="photoStocks" type="file" accept="image/*"></label><button id="photoStocksClear" type="button" disabled>자원 사진 삭제</button></div></div><div class="bar"><button id="photoScan" type="button">사진 분석</button><button id="photoReset" type="button" disabled>사진 입력 초기화</button><span class="status" id="photoStatus" role="status" aria-live="polite">한 종류의 사진만 올려도 됩니다.</span></div><div id="photoReview" class="photo-review"></div><p class="photo-description">선택한 건물의 기존 구성을 사진의 레벨·수량으로 교체합니다. 생산 주기와 운영 시간은 기존 설정을 사용합니다.</p><div class="bar"><button id="photoApply" type="button" disabled>확인한 값 적용</button></div></dialog>
-<script src="resource-quests.js?v=20261209"></script>
+<script src="resource-quests.js?v=20261209b"></script>
 <script>
 // Heroes of History Wiki, Allied Cultures → Quests, all three China events.
 const QUEST_REWARDS=[
