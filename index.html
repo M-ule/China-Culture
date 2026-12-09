@@ -155,15 +155,7 @@ button.info-tip.unavailable-value{border:0!important;border-radius:3px;backgroun
 </style>
 <style>
 .product-title-meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:13px}
-.quest-reward-note{color:#827069;line-height:1.5;word-break:keep-all}
-.quest-reward-note strong{color:var(--primary);font-size:16px;font-weight:800}
 @media(max-width:720px){.product-title-meta{margin-left:12px;font-size:12px}.production-section-title .product-title-meta .detail-summary{margin-left:0}}
-.quest-reward-options{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}
-.quest-reward-product{color:#663b32;font-size:15px;font-weight:700}
-.quest-rewards{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 6px}
-.quest-rewards label{display:inline-flex;align-items:center;gap:4px;min-height:28px;color:#663b32;font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer}
-#productCard .quest-rewards input{width:18px;height:18px;min-width:18px;min-height:18px;margin:0;accent-color:#7f1d1d}
-@media(max-width:720px){.quest-rewards label{min-height:36px}}
 </style>
 <style>
 @media (max-width:720px){
@@ -233,6 +225,19 @@ button.info-tip.unavailable-value{border:0!important;border-radius:3px;backgroun
   #researchCard .research-mobile-list{grid-template-columns:repeat(2,minmax(0,1fr))}
   #researchCard .research-mobile-node{height:100%;word-break:keep-all}
 }
+
+.quest-rewards{display:flex;align-items:center;gap:8px;margin:8px 0 12px}
+.quest-rewards[hidden]{display:none}
+.quest-rewards>.quest-reward-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:6px;flex:1;min-width:0}
+.quest-reward-options>label{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:center;gap:8px;min-width:0;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel,#fffdf7);cursor:pointer}
+.quest-reward-options>label>input[type="checkbox"]{inline-size:18px;block-size:18px;min-inline-size:18px;min-height:18px!important;max-height:18px;margin:0;accent-color:var(--primary,var(--blue))}
+.quest-reward-options>label>span{display:flex;align-items:baseline;gap:2px 10px;flex-wrap:wrap;min-width:0;line-height:1.35;word-break:keep-all}
+.quest-rewards label small{font-size:13px;color:var(--blue,var(--primary))}
+.quest-reward-badge[hidden]{display:none}
+.quest-reward-badge{display:block;margin-top:3px;font-size:12px;font-weight:700;color:inherit}
+.quest-rewards>.info-tip{flex-shrink:0;margin:0}
+.quest-reward-unavailable{margin:8px 0 12px;font-size:13px;color:var(--muted,var(--blue));line-height:1.5;word-break:keep-all}
+.quest-reward-unavailable[hidden]{display:none}
 </style>
 </head>
 <body><main>
@@ -254,7 +259,11 @@ button.info-tip.unavailable-value{border:0!important;border-radius:3px;backgroun
   <div class="table-wrap"><table id="t1"><thead><tr><th>자원</th><th>레벨</th><th>생산 방식</th><th>건물 수</th><th>운영 시간(h)</th><th>현재 보유량</th><th>잔여/부족</th><th>소요 시간</th><th>예상 생산량</th><th>필요량</th></tr></thead><tbody></tbody></table></div></section>
 <section class="card" id="intermediateCard">  <div class="section-title-row"><div class="production-section-title"><h2>중간 자원</h2><span id="intermediateDetailSummary" class="detail-summary">기본 설정 사용</span></div><div class="detail-actions"><button id="intermediateDetailOpen" class="detail-open-btn" type="button">중간 자원 상세 설정</button></div></div>
   <div class="table-wrap"><table id="t2"><thead><tr><th>자원</th><th>레벨</th><th>생산 방식</th><th>건물 수</th><th>운영 시간(h)</th><th>현재 보유량</th><th>잔여/부족</th><th>소요 시간</th><th>예상 생산량</th><th>원재료 사용량</th><th>쌀 사용량</th><th>필요량</th></tr></thead><tbody></tbody></table></div></section>
-<section class="card" id="productCard">  <div class="section-title-row"><div class="production-section-title"><h2>상품</h2><div class="product-title-meta"><span id="productDetailSummary" class="detail-summary">기본 설정 사용</span><span class="quest-reward-note"><strong>퀘스트 보상</strong> · 체크 시 보유량에 합산</span><span id="questRewardOptions" class="quest-reward-options"></span></div></div><div class="detail-actions"><button id="productDetailOpen" class="detail-open-btn" type="button">상품 상세 설정</button></div></div>
+<section class="card" id="productCard">  <div class="section-title-row"><div class="production-section-title"><h2>상품</h2><div class="product-title-meta"><span id="productDetailSummary" class="detail-summary">기본 설정 사용</span></div></div><div class="detail-actions"><button id="productDetailOpen" class="detail-open-btn" type="button">상품 상세 설정</button></div></div>
+<div class="quest-rewards">
+ <div id="questRewardOptions" class="quest-reward-options" role="group" aria-label="상품 퀘스트 보상"></div>
+ <button type="button" class="info-tip" data-tip="아직 받지 않은 보상만 선택하세요. 이미 받았다면 현재 보유량에 입력하세요." data-help-label="상품 퀘스트 보상" aria-label="상품 퀘스트 보상 설명">i</button>
+</div>
   <div class="table-wrap"><table id="t3"><thead><tr><th>상품</th><th>레벨</th><th>생산 방식</th><th>건물 수</th><th>운영 시간(h)</th><th>현재 보유량</th><th>예상 생산량</th><th>원재료 사용량</th><th>쌀 사용량</th></tr></thead><tbody></tbody></table></div></section>
 </div>
 <div id="panel-wonder" class="panel">
@@ -405,7 +414,13 @@ button.info-tip.unavailable-value{border:0!important;border-radius:3px;backgroun
 
 <dialog id="photoImportDialog" aria-labelledby="photoImportTitle"><div class="modalhead"><h2 id="photoImportTitle">게임 사진으로 입력</h2><button id="photoImportClose" type="button">닫기</button></div><p class="photo-description">가로형 게임 사진을 분석한 뒤 적용할 값을 선택하세요. 사진은 외부 서버로 전송하지 않습니다.</p><div class="photo-files"><div class="photo-file"><label for="photoBuildings">건물 목록 화면 (최대 2장)<input id="photoBuildings" type="file" accept="image/*" multiple></label><small class="photo-description">목록을 나눠 촬영한 2장을 함께 선택할 수 있습니다. 겹치는 건물은 한 번만 집계하며, 수량이 다르면 확인을 요청합니다.</small><button id="photoBuildingsClear" type="button" disabled>건물 사진 삭제</button></div><div class="photo-file"><label for="photoStocks">생산물·보유 자원 화면<input id="photoStocks" type="file" accept="image/*"></label><button id="photoStocksClear" type="button" disabled>자원 사진 삭제</button></div></div><div class="bar"><button id="photoScan" type="button">사진 분석</button><button id="photoReset" type="button" disabled>사진 입력 초기화</button><span class="status" id="photoStatus" role="status" aria-live="polite">한 종류의 사진만 올려도 됩니다.</span></div><div id="photoReview" class="photo-review"></div><p class="photo-description">선택한 건물의 기존 구성을 사진의 레벨·수량으로 교체합니다. 생산 주기와 운영 시간은 기존 설정을 사용합니다.</p><div class="bar"><button id="photoApply" type="button" disabled>확인한 값 적용</button></div></dialog>
 <script>
-const QUEST_REWARDS={silk:[250,500,2000],porc:[1000]};
+// Heroes of History Wiki, Allied Cultures → Quests, all three China events.
+const QUEST_REWARDS=[
+ {product:'silk',amount:250,title:'위대함을 향한 길 · 개별 퀘스트'},
+ {product:'silk',amount:500,title:'쑹산 넘기'},
+ {product:'porc',amount:1000,title:'마지막 고비'},
+ {product:'silk',amount:2000,title:'목표가 눈앞에'},
+];
 const INITIAL_STATE={prod:{'쌀 농장':{lv:1,mode:'연속(6시간 기준)',bldgs:1,hours:'',stock:0},'누에 숲':{lv:1,mode:'연속(6시간 기준)',bldgs:1,hours:'',stock:0},'고령토 채석장':{lv:1,mode:'연속(6시간 기준)',bldgs:1,hours:'',stock:0},'실 가공소':{lv:1,mode:'1분',bldgs:1,hours:'',stock:0},'점토 가공소':{lv:1,mode:'1분',bldgs:1,hours:'',stock:0},'비단 작업장':{lv:1,mode:'1분',bldgs:1,hours:''},'도자기 작업장':{lv:1,mode:'1분',bldgs:1,hours:''}},settings:{wonder:'자금성',wLv:0,baseH:0,productRawCycle:'생산 계산기값',sleepPrepH:'',sleepCycle:'최장',sleepCount:3,prodDetailsVisible:false,wonderDetailsVisible:false},wStock:{silk:0,porc:0,questRewards:{}},wLvSet:{cur:1,tgt:1}};
 const STORAGE_KEY='chinaCalcState';
 const DEFAULT_STORAGE_KEY='chinaCultureSimulator_savedDefault_v1';
@@ -414,16 +429,24 @@ const DATA={"prod":{"쌀 농장|1|연속(6시간 기준)":{"min":360,"out":1500,
 const state=JSON.parse(JSON.stringify(INITIAL_STATE.prod));
 const settings={...INITIAL_STATE.settings};
 const wStock={...INITIAL_STATE.wStock};
-function plannedProductStock(product){
- const bonus=QUEST_REWARDS[product].reduce((sum,amount)=>sum+(wStock.questRewards[product+'-'+amount]===true?amount:0),0);
- return wStock[product]+bonus;
+function questBonus(product){
+ return QUEST_REWARDS.reduce((total,reward)=>total+
+   (reward.product===product&&wStock.questRewards[product+'-'+reward.amount]===true?reward.amount:0),0);
 }
-function questRewardControls(building){
- const product=building==='비단 작업장'?'silk':'porc', name=displayName(building);
- return '<span class="quest-rewards" role="group" aria-label="'+name+' 퀘스트 예정 보상"><span class="quest-reward-product">'+name+'</span>'+QUEST_REWARDS[product].map(amount=>{
-  const key=product+'-'+amount, label='+'+fmtQty(amount);
-  return '<label title="'+name+' 퀘스트 예정 보상 '+label+'"><input type="checkbox" data-quest-reward="'+key+'" aria-label="'+name+' 퀘스트 예정 보상 '+label+'"'+(wStock.questRewards[key]===true?' checked':'')+'>'+label+'</label>';
- }).join('')+'</span>';
+function plannedProductStock(product){return wStock[product]+questBonus(product);}
+function renderQuestRewards(){
+ const options=document.getElementById('questRewardOptions');
+ for(const input of options.querySelectorAll('input')){
+   input.checked=wStock.questRewards[input.dataset.questReward]===true;
+ }
+}
+document.getElementById('questRewardOptions').innerHTML=QUEST_REWARDS.map(({product,amount,title})=>{
+ const name=product==='silk'?'비단':'도자기';
+ return '<label><input type="checkbox" data-quest-reward="'+product+'-'+amount+'"><span><strong>'+title+' 보상</strong><small>'+name+' +'+fmtQty(amount)+'</small></span></label>';
+}).join('');
+function questRewardBadge(product){
+ const amount=questBonus(product);
+ return amount?'<small class="quest-reward-badge">퀘스트 +'+fmtQty(amount)+'</small>':'';
 }
 const wLvSet={...INITIAL_STATE.wLvSet};
 
@@ -575,10 +598,10 @@ function repairStoredValues(){
  if(settings.sleepPrepH!==''&&settings.sleepPrepH!==null&&settings.sleepPrepH!==undefined)settings.sleepPrepH=finiteNonnegative(settings.sleepPrepH);
  for(const key of ['silk','porc'])wStock[key]=finiteNonnegative(wStock[key]);
  const savedRewards=storedRecord(wStock.questRewards)?wStock.questRewards:{};
- wStock.questRewards=Object.fromEntries(Object.entries(QUEST_REWARDS).flatMap(([product,amounts])=>amounts.map(amount=>{
+ wStock.questRewards=Object.fromEntries(QUEST_REWARDS.map(({product,amount})=>{
   const key=product+'-'+amount;
   return [key,savedRewards[key]===true];
- })));
+ }));
  if(!storedRecord(planState.homes))planState.homes={};for(const key of ['smallHome','mediumHome','premiumHome']){const home=storedRecord(planState.homes[key])?planState.homes[key]:{};planState.homes[key]={...INITIAL_PLAN_STATE.homes[key],...home,count:finiteNonnegative(home.count)};}
  for(const key of ['buildingOverrides','buildingCounts'])if(!storedRecord(planState[key]))planState[key]={};
  const known=new Set(CITY_PLAN_DATA.areaBuildings.map(b=>b.key));for(const key of Object.keys(planState.buildingOverrides)){if(!known.has(key))delete planState.buildingOverrides[key];else planState.buildingOverrides[key]=finiteNonnegative(planState.buildingOverrides[key]);}
@@ -676,7 +699,7 @@ function stepper(k,value,placeholder=''){return '<div class="step-wrap"><input t
 function levelStepper(lv){return '<div class="step-wrap"><input type="number" class="step-one" data-k="lv" value="'+lv+'" min="1" max="6" step="1"><div class="step-controls"><button type="button" class="step-btn" data-delta="1">▲</button><button type="button" class="step-btn" data-delta="-1">▼</button></div></div>';}
 function rowResource(b,extraConsFn){const s=state[b],prod=totalOutput(b),cons=extraConsFn(),remain=(s.stock||0)+prod-cons,needH=resourceRequiredHours(b,cons),detail=detailEnabled(b);const levelCell=detail?'<td class="calc detail-active-cell">'+detailLevelText(b)+'</td>':'<td class="input-cell">'+levelStepper(s.lv)+'</td>';const bldgCell=detail?'<td class="num calc detail-active-cell">'+fmtCount(detailActualBuildings(b))+'</td>':'<td class="input-cell">'+stepper('bldgs',s.bldgs)+'</td>';const hoursCell=detail?'<td class="calc detail-active-cell">상세</td>':'<td class="input-cell">'+stepper('hours',s.hours,'기본')+'</td>';return '<tr data-b="'+b+'"><td>'+displayName(b)+(detail?'<span class="detail-badge">상세</span>':'')+'</td>'+levelCell+'<td class="input-cell"><span>연속</span></td>'+bldgCell+hoursCell+'<td class="input-cell"><input type="text" inputmode="decimal" autocomplete="off" data-k="stock" data-exact="'+s.stock+'" value="'+fmtCompactInput(s.stock)+'" step="1"></td><td class="num calc '+remainClass(remain)+'">'+fmtQty(remain)+'</td><td class="num calc">'+formatDuration(needH)+'</td><td class="num calc">'+fmtQty(prod)+'</td><td class="num calc">'+fmtQty(cons)+'</td></tr>';}
 function rowIntermediate(b,extraConsFn){const s=state[b],prod=totalOutput(b),rice=totalRiceUse(b),sub=totalSubUse(b),cons=extraConsFn(),remain=(s.stock||0)+prod-cons,needH=intermediateRequiredHours(b,cons),detail=detailEnabled(b);const levelCell=detail?'<td class="calc detail-active-cell">'+detailLevelText(b)+'</td>':'<td class="input-cell">'+levelStepper(s.lv)+'</td>';const modeCell=detail?'<td class="calc detail-active-cell">상세</td>':'<td class="input-cell"><select class="w-mode" data-k="mode">'+modeOptions(b,s.lv,s.mode)+'</select></td>';const bldgCell=detail?'<td class="num calc detail-active-cell">'+fmtCount(detailActualBuildings(b))+'</td>':'<td class="input-cell">'+stepper('bldgs',s.bldgs)+'</td>';const hoursCell=detail?'<td class="calc detail-active-cell">상세</td>':'<td class="input-cell">'+stepper('hours',s.hours,'기본')+'</td>';return '<tr data-b="'+b+'"><td>'+displayName(b)+(detail?'<span class="detail-badge">상세</span>':'')+'</td>'+levelCell+modeCell+bldgCell+hoursCell+'<td class="input-cell"><input type="text" inputmode="decimal" autocomplete="off" data-k="stock" data-exact="'+s.stock+'" value="'+fmtCompactInput(s.stock)+'" step="1"></td><td class="num calc '+remainClass(remain)+'">'+fmtQty(remain)+'</td><td class="num calc">'+formatDuration(needH)+'</td><td class="num calc">'+fmtQty(prod)+'</td><td class="num calc">'+fmtQty(sub)+'</td><td class="num calc">'+fmtQty(rice)+'</td><td class="num calc">'+fmtQty(cons)+'</td></tr>';}
-function rowFinal(b){const s=state[b],prod=totalOutput(b),rice=totalRiceUse(b),sub=totalSubUse(b),stock=b==='비단 작업장'?wStock.silk:wStock.porc,detail=detailEnabled(b);const levelCell=detail?'<td class="calc detail-active-cell">'+detailLevelText(b)+'</td>':'<td class="input-cell">'+levelStepper(s.lv)+'</td>';const modeCell=detail?'<td class="calc detail-active-cell">상세</td>':'<td class="input-cell"><select class="w-mode" data-k="mode">'+modeOptions(b,s.lv,s.mode)+'</select></td>';const bldgCell=detail?'<td class="num calc detail-active-cell">'+fmtCount(detailActualBuildings(b))+'</td>':'<td class="input-cell">'+stepper('bldgs',s.bldgs)+'</td>';const hoursCell=detail?'<td class="calc detail-active-cell">상세</td>':'<td class="input-cell">'+stepper('hours',s.hours,'기본')+'</td>';return '<tr data-b="'+b+'"><td>'+displayName(b)+(detail?'<span class="detail-badge">상세</span>':'')+'</td>'+levelCell+modeCell+bldgCell+hoursCell+'<td class="input-cell"><input type="text" inputmode="decimal" autocomplete="off" data-k="productStock" data-exact="'+stock+'" value="'+fmtCompactInput(stock)+'" step="1"></td><td class="num calc">'+fmtQty(prod)+'</td><td class="num calc">'+fmtQty(sub)+'</td><td class="num calc">'+fmtQty(rice)+'</td></tr>';}
+function rowFinal(b){const s=state[b],prod=totalOutput(b),rice=totalRiceUse(b),sub=totalSubUse(b),stock=b==='비단 작업장'?wStock.silk:wStock.porc,detail=detailEnabled(b);const levelCell=detail?'<td class="calc detail-active-cell">'+detailLevelText(b)+'</td>':'<td class="input-cell">'+levelStepper(s.lv)+'</td>';const modeCell=detail?'<td class="calc detail-active-cell">상세</td>':'<td class="input-cell"><select class="w-mode" data-k="mode">'+modeOptions(b,s.lv,s.mode)+'</select></td>';const bldgCell=detail?'<td class="num calc detail-active-cell">'+fmtCount(detailActualBuildings(b))+'</td>':'<td class="input-cell">'+stepper('bldgs',s.bldgs)+'</td>';const hoursCell=detail?'<td class="calc detail-active-cell">상세</td>':'<td class="input-cell">'+stepper('hours',s.hours,'기본')+'</td>';return '<tr data-b="'+b+'"><td>'+displayName(b)+(detail?'<span class="detail-badge">상세</span>':'')+questRewardBadge(b==='비단 작업장'?'silk':'porc')+'</td>'+levelCell+modeCell+bldgCell+hoursCell+'<td class="input-cell"><input type="text" inputmode="decimal" autocomplete="off" data-k="productStock" data-exact="'+stock+'" value="'+fmtCompactInput(stock)+'" step="1"></td><td class="num calc">'+fmtQty(prod)+'</td><td class="num calc">'+fmtQty(sub)+'</td><td class="num calc">'+fmtQty(rice)+'</td></tr>';}
 function commitRowControl(el,b){const k=el.dataset.k,v=el.value;if(k==='lv'){state[b][k]=clamp(parseInt(v)||1,1,6);const modes=DATA.lm[b+'|'+state[b].lv]||[];if(!modes.includes(state[b].mode))state[b].mode=modes[0]||state[b].mode;}else if(k==='mode'){const modes=DATA.lm[b+'|'+state[b].lv]||[];state[b][k]=modes.includes(v)?v:(modes[0]||state[b].mode);}else if(k==='bldgs'){state[b][k]=Math.max(0,parseFloat(v)||0);}else if(k==='stock'){state[b][k]=availableQuantity(parseCompactNumber(v));}else if(k==='productStock'){if(b==='비단 작업장')wStock.silk=availableQuantity(parseCompactNumber(v));else if(b==='도자기 작업장')wStock.porc=availableQuantity(parseCompactNumber(v));}else if(k==='hours'){const hours=parseFloat(v);state[b][k]=v===''?'':Math.max(0,Number.isFinite(hours)?hours:0);}return k;}
 function renderTables(){document.querySelector('#t1 tbody').innerHTML=rowResource('쌀 농장',riceConsumption)+rowResource('누에 숲',silkwormConsumption)+rowResource('고령토 채석장',kaolinConsumption);document.querySelector('#t2 tbody').innerHTML=rowIntermediate('실 가공소',threadConsumption)+rowIntermediate('점토 가공소',clayConsumption);document.querySelector('#t3 tbody').innerHTML=rowFinal('비단 작업장')+rowFinal('도자기 작업장');}
 function refreshProductionCalcCells(){const html=rowResource('쌀 농장',riceConsumption)+rowResource('누에 숲',silkwormConsumption)+rowResource('고령토 채석장',kaolinConsumption)+rowIntermediate('실 가공소',threadConsumption)+rowIntermediate('점토 가공소',clayConsumption)+rowFinal('비단 작업장')+rowFinal('도자기 작업장');const box=document.createElement('tbody');box.innerHTML=html;box.querySelectorAll('tr[data-b]').forEach(src=>{const dst=[...document.querySelectorAll('#panel-prod tr[data-b]')].find(r=>r.dataset.b===src.dataset.b);if(!dst)return;const sc=[...src.children],dc=[...dst.children];sc.forEach((cell,i)=>{if(!cell.classList.contains('calc')||!dc[i])return;dc[i].className=cell.className;dc[i].innerHTML=cell.innerHTML;});});}
@@ -903,7 +926,7 @@ function renderViewModes(){
   const pb=document.getElementById('prodViewToggle');if(pb){pb.textContent=prodOpen?'상세 닫기 ▲':'상세 보기 ▼';pb.setAttribute('aria-expanded',String(prodOpen));}
   const wb=document.getElementById('wonderViewToggle');if(wb){wb.textContent=wonderOpen?'상세 닫기 ▲':'상세 보기 ▼';wb.setAttribute('aria-expanded',String(wonderOpen));}
 }
-function renderAll(){document.getElementById('questRewardOptions').innerHTML=questRewardControls('비단 작업장')+questRewardControls('도자기 작업장');renderBonus();renderTables();renderWonder();renderSleepReserve();renderPower();renderConversion();renderWonderContext();renderDetailLaunchers();renderPlan();renderViewModes();postSize();}
+function renderAll(){renderQuestRewards();renderBonus();renderTables();renderWonder();renderSleepReserve();renderPower();renderConversion();renderWonderContext();renderDetailLaunchers();renderPlan();renderViewModes();postSize();}
 function incrementStepInput(input,delta){let cur=effectiveStepValue(input);let next=Math.round((cur+delta)*1000000)/1000000;const min=input.min!==''?parseFloat(input.min):null,max=input.max!==''?parseFloat(input.max):null;if(min!==null&&!isNaN(min))next=Math.max(min,next);if(max!==null&&!isNaN(max))next=Math.min(max,next);input.value=String(next);input.dispatchEvent(new Event('change',{bubbles:true}));}
 
 const prodPanel=document.getElementById('panel-prod');
@@ -911,6 +934,7 @@ prodPanel.addEventListener('change',e=>{
  const key=e.target.dataset.questReward;
  if(!key||!Object.hasOwn(wStock.questRewards,key))return;
  wStock.questRewards={...wStock.questRewards,[key]:e.target.checked};
+ renderTables();
  renderWonder();
  renderPower();
  renderViewModes();
