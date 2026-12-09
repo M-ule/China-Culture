@@ -238,6 +238,14 @@ button.info-tip.unavailable-value{border:0!important;border-radius:3px;backgroun
 .quest-rewards>.info-tip{flex-shrink:0;margin:0}
 .quest-reward-unavailable{margin:8px 0 12px;font-size:13px;color:var(--muted,var(--blue));line-height:1.5;word-break:keep-all}
 .quest-reward-unavailable[hidden]{display:none}
+
+.resource-quests[hidden],.resource-quest-totals[hidden]{display:none}
+.resource-quests>summary{font-size:16px;font-weight:700;cursor:pointer}
+.resource-quests>p{font-size:13px;line-height:1.5;word-break:keep-all}
+.resource-quests a{color:inherit;text-decoration:underline}
+.resource-quest-list>details{border-top:1px solid var(--line)}
+.resource-quest-list summary{padding:10px 0;cursor:pointer;font-weight:700}
+.resource-quest-list .quest-reward-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:6px;margin:0 0 10px}
 </style>
 </head>
 <body><main>
@@ -255,6 +263,12 @@ button.info-tip.unavailable-value{border:0!important;border-radius:3px;backgroun
   </div>
   <div id="bonusSummary" class="summary production-summary"></div><div class="bonus-box" id="bonusBox" hidden></div>
 </section>
+<details id="resourceQuestPanel" class="card resource-quests" hidden>
+ <summary>기초·중간 자원 퀘스트 보상</summary>
+ <p>체크한 보상 수량은 불가사의 계산기의 보유량에 반영됩니다. 이미 받은 보상은 현재 보유량에 입력하세요. <a href="https://heroesofhistory.wiki/allied-cultures#quests" target="_blank" rel="noopener noreferrer">위키 퀘스트</a></p>
+ <p class="resource-quest-totals" aria-live="polite" hidden></p>
+ <div class="resource-quest-list"></div>
+</details>
 <section class="card" id="resourceCard">  <div class="section-title-row"><div class="production-section-title"><h2>기초 자원</h2><span id="baseResourceDetailSummary" class="detail-summary">기본 설정 사용</span></div><div class="detail-actions"><button id="baseResourceDetailOpen" class="detail-open-btn" type="button">기초 자원 상세 설정</button></div></div>
   <div class="table-wrap"><table id="t1"><thead><tr><th>자원</th><th>레벨</th><th>생산 방식</th><th>건물 수</th><th>운영 시간(h)</th><th>현재 보유량</th><th>잔여/부족</th><th>소요 시간</th><th>예상 생산량</th><th>필요량</th></tr></thead><tbody></tbody></table></div></section>
 <section class="card" id="intermediateCard">  <div class="section-title-row"><div class="production-section-title"><h2>중간 자원</h2><span id="intermediateDetailSummary" class="detail-summary">기본 설정 사용</span></div><div class="detail-actions"><button id="intermediateDetailOpen" class="detail-open-btn" type="button">중간 자원 상세 설정</button></div></div>
@@ -262,7 +276,7 @@ button.info-tip.unavailable-value{border:0!important;border-radius:3px;backgroun
 <section class="card" id="productCard">  <div class="section-title-row"><div class="production-section-title"><h2>상품</h2><div class="product-title-meta"><span id="productDetailSummary" class="detail-summary">기본 설정 사용</span></div></div><div class="detail-actions"><button id="productDetailOpen" class="detail-open-btn" type="button">상품 상세 설정</button></div></div>
 <div class="quest-rewards">
  <div id="questRewardOptions" class="quest-reward-options" role="group" aria-label="상품 퀘스트 보상"></div>
- <button type="button" class="info-tip" data-tip="아직 받지 않은 보상만 선택하세요. 이미 받았다면 현재 보유량에 입력하세요." data-help-label="상품 퀘스트 보상" aria-label="상품 퀘스트 보상 설명">i</button>
+ <button type="button" class="info-tip" data-tip="체크한 보상 수량은 불가사의 계산기의 보유량에 반영됩니다." data-help-label="상품 퀘스트 보상" aria-label="상품 퀘스트 보상 설명">i</button>
 </div>
   <div class="table-wrap"><table id="t3"><thead><tr><th>상품</th><th>레벨</th><th>생산 방식</th><th>건물 수</th><th>운영 시간(h)</th><th>현재 보유량</th><th>예상 생산량</th><th>원재료 사용량</th><th>쌀 사용량</th></tr></thead><tbody></tbody></table></div></section>
 </div>
@@ -413,6 +427,7 @@ button.info-tip.unavailable-value{border:0!important;border-radius:3px;backgroun
 </div>
 
 <dialog id="photoImportDialog" aria-labelledby="photoImportTitle"><div class="modalhead"><h2 id="photoImportTitle">게임 사진으로 입력</h2><button id="photoImportClose" type="button">닫기</button></div><p class="photo-description">가로형 게임 사진을 분석한 뒤 적용할 값을 선택하세요. 사진은 외부 서버로 전송하지 않습니다.</p><div class="photo-files"><div class="photo-file"><label for="photoBuildings">건물 목록 화면 (최대 2장)<input id="photoBuildings" type="file" accept="image/*" multiple></label><small class="photo-description">목록을 나눠 촬영한 2장을 함께 선택할 수 있습니다. 겹치는 건물은 한 번만 집계하며, 수량이 다르면 확인을 요청합니다.</small><button id="photoBuildingsClear" type="button" disabled>건물 사진 삭제</button></div><div class="photo-file"><label for="photoStocks">생산물·보유 자원 화면<input id="photoStocks" type="file" accept="image/*"></label><button id="photoStocksClear" type="button" disabled>자원 사진 삭제</button></div></div><div class="bar"><button id="photoScan" type="button">사진 분석</button><button id="photoReset" type="button" disabled>사진 입력 초기화</button><span class="status" id="photoStatus" role="status" aria-live="polite">한 종류의 사진만 올려도 됩니다.</span></div><div id="photoReview" class="photo-review"></div><p class="photo-description">선택한 건물의 기존 구성을 사진의 레벨·수량으로 교체합니다. 생산 주기와 운영 시간은 기존 설정을 사용합니다.</p><div class="bar"><button id="photoApply" type="button" disabled>확인한 값 적용</button></div></dialog>
+<script src="resource-quests.js?v=20261209"></script>
 <script>
 // Heroes of History Wiki, Allied Cultures → Quests, all three China events.
 const QUEST_REWARDS=[
@@ -435,6 +450,7 @@ function questBonus(product){
 }
 function plannedProductStock(product){return wStock[product]+questBonus(product);}
 function renderQuestRewards(){
+ renderResourceQuests(wStock.questRewards);
  const options=document.getElementById('questRewardOptions');
  for(const input of options.querySelectorAll('input')){
    input.checked=wStock.questRewards[input.dataset.questReward]===true;
@@ -445,7 +461,7 @@ document.getElementById('questRewardOptions').innerHTML=QUEST_REWARDS.map(({prod
  return '<label><input type="checkbox" data-quest-reward="'+product+'-'+amount+'"><span><strong>'+title+' 보상</strong><small>'+name+' +'+fmtQty(amount)+'</small></span></label>';
 }).join('');
 function questRewardBadge(product){
- const amount=questBonus(product);
+ const amount=questBonus(product)||(resourceQuestTotals(wStock.questRewards)[product]||0);
  return amount?'<small class="quest-reward-badge">퀘스트 +'+fmtQty(amount)+'</small>':'';
 }
 const wLvSet={...INITIAL_STATE.wLvSet};
@@ -581,8 +597,8 @@ function totalRiceUse(building){return requiredQuantity(rawPlannedAmount(buildin
 function totalSubUse(building){return requiredQuantity(rawPlannedAmount(building,'sub'));}
 function outputForHours(building,hours){hours=Math.max(0,parseFloat(hours)||0);if(detailEnabled(building))return details[building].rows.reduce((sum,row)=>sum+configOutput(building,row.lv,row.mode,Math.max(0,parseFloat(row.count)||0),hours),0);const s=state[building],p=baseOutput(building);if(!p)return 0;const mult=building==='쌀 농장'?1+getBonus().r:1;return p.out*configCycles(s.mode,p,hours)*s.bldgs*mult;}
 function timeToProduceAmount(building,amount){amount=requiredQuantity(amount);if(amount===0)return 0;const rows=productionConfigs(building).map(row=>({...row,p:prodInfo(building,row.lv,row.mode)})).filter(r=>r.count>0&&r.p?.out>0&&r.p?.min>0);if(!rows.length)return null;let lo=0,hi=Math.min(...rows.map(r=>{const perCycle=r.p.out*r.count*(building==='쌀 농장'?1+getBonus().r:1);return (isContinuousBuilding(building)?amount/perCycle:Math.ceil(amount/perCycle-1e-12))*r.p.min/60;}));if(!Number.isFinite(hi))return null;hi=Math.max(hi,1/3600);for(let i=0;i<64;i++){const mid=(lo+hi)/2;if(outputForHours(building,mid)+1e-8>=amount)hi=mid;else lo=mid;}return hi;}
-function resourceRequiredHours(building,cons){const stock=state[building].stock||0;if(cons<=stock)return 0;const shortfall=cons-stock;if(detailEnabled(building)){const perHour=outputForHours(building,1);return perHour>0?shortfall/perHour:null;}const s=state[building],p=baseOutput(building);if(!p||s.bldgs<=0)return null;const mult=building==='쌀 농장'?1+getBonus().r:1;const perHour=p.out/p.min*60*s.bldgs*mult;return perHour>0?shortfall/perHour:null;}
-function intermediateRequiredHours(building,cons){const s=state[building],p=baseOutput(building),stock=s.stock||0;if(cons<=stock)return 0;if(detailEnabled(building))return timeToProduceAmount(building,cons-stock);if(!p||s.bldgs<=0||p.out<=0)return null;const perCycle=p.out*s.bldgs;const cycles=Math.ceil((cons-stock)/perCycle-1e-12);return cycles*p.min/60;}
+function resourceRequiredHours(building,cons){const stock=resourceStock(building);if(cons<=stock)return 0;const shortfall=cons-stock;if(detailEnabled(building)){const perHour=outputForHours(building,1);return perHour>0?shortfall/perHour:null;}const s=state[building],p=baseOutput(building);if(!p||s.bldgs<=0)return null;const mult=building==='쌀 농장'?1+getBonus().r:1;const perHour=p.out/p.min*60*s.bldgs*mult;return perHour>0?shortfall/perHour:null;}
+function intermediateRequiredHours(building,cons){const s=state[building],p=baseOutput(building),stock=resourceStock(building);if(cons<=stock)return 0;if(detailEnabled(building))return timeToProduceAmount(building,cons-stock);if(!p||s.bldgs<=0||p.out<=0)return null;const perCycle=p.out*s.bldgs;const cycles=Math.ceil((cons-stock)/perCycle-1e-12);return cycles*p.min/60;}
 function riceConsumption(){return totalRiceUse('실 가공소')+totalRiceUse('점토 가공소')+totalRiceUse('비단 작업장')+totalRiceUse('도자기 작업장');}
 function silkwormConsumption(){return totalSubUse('실 가공소');}function kaolinConsumption(){return totalSubUse('점토 가공소');}function threadConsumption(){return totalSubUse('비단 작업장');}function clayConsumption(){return totalSubUse('도자기 작업장');}
 function snapshotState(){return {state:JSON.parse(JSON.stringify(state)),settings:{...settings},wStock:{...wStock},wLvSet:{...wLvSet},details:JSON.parse(JSON.stringify(details)),planState:JSON.parse(JSON.stringify(planState))};}
@@ -598,10 +614,10 @@ function repairStoredValues(){
  if(settings.sleepPrepH!==''&&settings.sleepPrepH!==null&&settings.sleepPrepH!==undefined)settings.sleepPrepH=finiteNonnegative(settings.sleepPrepH);
  for(const key of ['silk','porc'])wStock[key]=finiteNonnegative(wStock[key]);
  const savedRewards=storedRecord(wStock.questRewards)?wStock.questRewards:{};
- wStock.questRewards=Object.fromEntries(QUEST_REWARDS.map(({product,amount})=>{
+ wStock.questRewards={...normalizeResourceQuests(savedRewards),...Object.fromEntries(QUEST_REWARDS.map(({product,amount})=>{
   const key=product+'-'+amount;
   return [key,savedRewards[key]===true];
- }));
+ }))};
  if(!storedRecord(planState.homes))planState.homes={};for(const key of ['smallHome','mediumHome','premiumHome']){const home=storedRecord(planState.homes[key])?planState.homes[key]:{};planState.homes[key]={...INITIAL_PLAN_STATE.homes[key],...home,count:finiteNonnegative(home.count)};}
  for(const key of ['buildingOverrides','buildingCounts'])if(!storedRecord(planState[key]))planState[key]={};
  const known=new Set(CITY_PLAN_DATA.areaBuildings.map(b=>b.key));for(const key of Object.keys(planState.buildingOverrides)){if(!known.has(key))delete planState.buildingOverrides[key];else planState.buildingOverrides[key]=finiteNonnegative(planState.buildingOverrides[key]);}
@@ -697,8 +713,8 @@ function verdict(v){return v>=0?'<span class="badge badge-ok">잔여</span>':'<s
 function remainClass(v){return v>=0?'remain-ok':'remain-bad';}
 function stepper(k,value,placeholder=''){return '<div class="step-wrap"><input type="number" class="step-one" data-k="'+k+'" value="'+value+'" step="any" min="0"'+(placeholder?' placeholder="'+placeholder+'"':'')+'><div class="step-controls"><button type="button" class="step-btn" data-delta="1">▲</button><button type="button" class="step-btn" data-delta="-1">▼</button></div></div>';}
 function levelStepper(lv){return '<div class="step-wrap"><input type="number" class="step-one" data-k="lv" value="'+lv+'" min="1" max="6" step="1"><div class="step-controls"><button type="button" class="step-btn" data-delta="1">▲</button><button type="button" class="step-btn" data-delta="-1">▼</button></div></div>';}
-function rowResource(b,extraConsFn){const s=state[b],prod=totalOutput(b),cons=extraConsFn(),remain=(s.stock||0)+prod-cons,needH=resourceRequiredHours(b,cons),detail=detailEnabled(b);const levelCell=detail?'<td class="calc detail-active-cell">'+detailLevelText(b)+'</td>':'<td class="input-cell">'+levelStepper(s.lv)+'</td>';const bldgCell=detail?'<td class="num calc detail-active-cell">'+fmtCount(detailActualBuildings(b))+'</td>':'<td class="input-cell">'+stepper('bldgs',s.bldgs)+'</td>';const hoursCell=detail?'<td class="calc detail-active-cell">상세</td>':'<td class="input-cell">'+stepper('hours',s.hours,'기본')+'</td>';return '<tr data-b="'+b+'"><td>'+displayName(b)+(detail?'<span class="detail-badge">상세</span>':'')+'</td>'+levelCell+'<td class="input-cell"><span>연속</span></td>'+bldgCell+hoursCell+'<td class="input-cell"><input type="text" inputmode="decimal" autocomplete="off" data-k="stock" data-exact="'+s.stock+'" value="'+fmtCompactInput(s.stock)+'" step="1"></td><td class="num calc '+remainClass(remain)+'">'+fmtQty(remain)+'</td><td class="num calc">'+formatDuration(needH)+'</td><td class="num calc">'+fmtQty(prod)+'</td><td class="num calc">'+fmtQty(cons)+'</td></tr>';}
-function rowIntermediate(b,extraConsFn){const s=state[b],prod=totalOutput(b),rice=totalRiceUse(b),sub=totalSubUse(b),cons=extraConsFn(),remain=(s.stock||0)+prod-cons,needH=intermediateRequiredHours(b,cons),detail=detailEnabled(b);const levelCell=detail?'<td class="calc detail-active-cell">'+detailLevelText(b)+'</td>':'<td class="input-cell">'+levelStepper(s.lv)+'</td>';const modeCell=detail?'<td class="calc detail-active-cell">상세</td>':'<td class="input-cell"><select class="w-mode" data-k="mode">'+modeOptions(b,s.lv,s.mode)+'</select></td>';const bldgCell=detail?'<td class="num calc detail-active-cell">'+fmtCount(detailActualBuildings(b))+'</td>':'<td class="input-cell">'+stepper('bldgs',s.bldgs)+'</td>';const hoursCell=detail?'<td class="calc detail-active-cell">상세</td>':'<td class="input-cell">'+stepper('hours',s.hours,'기본')+'</td>';return '<tr data-b="'+b+'"><td>'+displayName(b)+(detail?'<span class="detail-badge">상세</span>':'')+'</td>'+levelCell+modeCell+bldgCell+hoursCell+'<td class="input-cell"><input type="text" inputmode="decimal" autocomplete="off" data-k="stock" data-exact="'+s.stock+'" value="'+fmtCompactInput(s.stock)+'" step="1"></td><td class="num calc '+remainClass(remain)+'">'+fmtQty(remain)+'</td><td class="num calc">'+formatDuration(needH)+'</td><td class="num calc">'+fmtQty(prod)+'</td><td class="num calc">'+fmtQty(sub)+'</td><td class="num calc">'+fmtQty(rice)+'</td><td class="num calc">'+fmtQty(cons)+'</td></tr>';}
+function rowResource(b,extraConsFn){const s=state[b],prod=totalOutput(b),cons=extraConsFn(),remain=resourceStock(b)+prod-cons,needH=resourceRequiredHours(b,cons),detail=detailEnabled(b);const levelCell=detail?'<td class="calc detail-active-cell">'+detailLevelText(b)+'</td>':'<td class="input-cell">'+levelStepper(s.lv)+'</td>';const bldgCell=detail?'<td class="num calc detail-active-cell">'+fmtCount(detailActualBuildings(b))+'</td>':'<td class="input-cell">'+stepper('bldgs',s.bldgs)+'</td>';const hoursCell=detail?'<td class="calc detail-active-cell">상세</td>':'<td class="input-cell">'+stepper('hours',s.hours,'기본')+'</td>';return '<tr data-b="'+b+'"><td>'+displayName(b)+questRewardBadge(b)+(detail?'<span class="detail-badge">상세</span>':'')+'</td>'+levelCell+'<td class="input-cell"><span>연속</span></td>'+bldgCell+hoursCell+'<td class="input-cell"><input type="text" inputmode="decimal" autocomplete="off" data-k="stock" data-exact="'+s.stock+'" value="'+fmtCompactInput(s.stock)+'" step="1"></td><td class="num calc '+remainClass(remain)+'">'+fmtQty(remain)+'</td><td class="num calc">'+formatDuration(needH)+'</td><td class="num calc">'+fmtQty(prod)+'</td><td class="num calc">'+fmtQty(cons)+'</td></tr>';}
+function rowIntermediate(b,extraConsFn){const s=state[b],prod=totalOutput(b),rice=totalRiceUse(b),sub=totalSubUse(b),cons=extraConsFn(),remain=resourceStock(b)+prod-cons,needH=intermediateRequiredHours(b,cons),detail=detailEnabled(b);const levelCell=detail?'<td class="calc detail-active-cell">'+detailLevelText(b)+'</td>':'<td class="input-cell">'+levelStepper(s.lv)+'</td>';const modeCell=detail?'<td class="calc detail-active-cell">상세</td>':'<td class="input-cell"><select class="w-mode" data-k="mode">'+modeOptions(b,s.lv,s.mode)+'</select></td>';const bldgCell=detail?'<td class="num calc detail-active-cell">'+fmtCount(detailActualBuildings(b))+'</td>':'<td class="input-cell">'+stepper('bldgs',s.bldgs)+'</td>';const hoursCell=detail?'<td class="calc detail-active-cell">상세</td>':'<td class="input-cell">'+stepper('hours',s.hours,'기본')+'</td>';return '<tr data-b="'+b+'"><td>'+displayName(b)+questRewardBadge(b)+(detail?'<span class="detail-badge">상세</span>':'')+'</td>'+levelCell+modeCell+bldgCell+hoursCell+'<td class="input-cell"><input type="text" inputmode="decimal" autocomplete="off" data-k="stock" data-exact="'+s.stock+'" value="'+fmtCompactInput(s.stock)+'" step="1"></td><td class="num calc '+remainClass(remain)+'">'+fmtQty(remain)+'</td><td class="num calc">'+formatDuration(needH)+'</td><td class="num calc">'+fmtQty(prod)+'</td><td class="num calc">'+fmtQty(sub)+'</td><td class="num calc">'+fmtQty(rice)+'</td><td class="num calc">'+fmtQty(cons)+'</td></tr>';}
 function rowFinal(b){const s=state[b],prod=totalOutput(b),rice=totalRiceUse(b),sub=totalSubUse(b),stock=b==='비단 작업장'?wStock.silk:wStock.porc,detail=detailEnabled(b);const levelCell=detail?'<td class="calc detail-active-cell">'+detailLevelText(b)+'</td>':'<td class="input-cell">'+levelStepper(s.lv)+'</td>';const modeCell=detail?'<td class="calc detail-active-cell">상세</td>':'<td class="input-cell"><select class="w-mode" data-k="mode">'+modeOptions(b,s.lv,s.mode)+'</select></td>';const bldgCell=detail?'<td class="num calc detail-active-cell">'+fmtCount(detailActualBuildings(b))+'</td>':'<td class="input-cell">'+stepper('bldgs',s.bldgs)+'</td>';const hoursCell=detail?'<td class="calc detail-active-cell">상세</td>':'<td class="input-cell">'+stepper('hours',s.hours,'기본')+'</td>';return '<tr data-b="'+b+'"><td>'+displayName(b)+(detail?'<span class="detail-badge">상세</span>':'')+questRewardBadge(b==='비단 작업장'?'silk':'porc')+'</td>'+levelCell+modeCell+bldgCell+hoursCell+'<td class="input-cell"><input type="text" inputmode="decimal" autocomplete="off" data-k="productStock" data-exact="'+stock+'" value="'+fmtCompactInput(stock)+'" step="1"></td><td class="num calc">'+fmtQty(prod)+'</td><td class="num calc">'+fmtQty(sub)+'</td><td class="num calc">'+fmtQty(rice)+'</td></tr>';}
 function commitRowControl(el,b){const k=el.dataset.k,v=el.value;if(k==='lv'){state[b][k]=clamp(parseInt(v)||1,1,6);const modes=DATA.lm[b+'|'+state[b].lv]||[];if(!modes.includes(state[b].mode))state[b].mode=modes[0]||state[b].mode;}else if(k==='mode'){const modes=DATA.lm[b+'|'+state[b].lv]||[];state[b][k]=modes.includes(v)?v:(modes[0]||state[b].mode);}else if(k==='bldgs'){state[b][k]=Math.max(0,parseFloat(v)||0);}else if(k==='stock'){state[b][k]=availableQuantity(parseCompactNumber(v));}else if(k==='productStock'){if(b==='비단 작업장')wStock.silk=availableQuantity(parseCompactNumber(v));else if(b==='도자기 작업장')wStock.porc=availableQuantity(parseCompactNumber(v));}else if(k==='hours'){const hours=parseFloat(v);state[b][k]=v===''?'':Math.max(0,Number.isFinite(hours)?hours:0);}return k;}
 function renderTables(){document.querySelector('#t1 tbody').innerHTML=rowResource('쌀 농장',riceConsumption)+rowResource('누에 숲',silkwormConsumption)+rowResource('고령토 채석장',kaolinConsumption);document.querySelector('#t2 tbody').innerHTML=rowIntermediate('실 가공소',threadConsumption)+rowIntermediate('점토 가공소',clayConsumption);document.querySelector('#t3 tbody').innerHTML=rowFinal('비단 작업장')+rowFinal('도자기 작업장');}
@@ -716,7 +732,7 @@ function prepUse(building,kind){const h=sleepPrepHours();if(!(h>0))return 0;cons
 function sleepUse(building,kind){if(isContinuousBuilding(building))return 0;const count=Math.max(0,Math.floor(parseFloat(settings.sleepCount)||0));if(!count)return 0;const fn=kind==='rice'?'rice':'sub';if(detailEnabled(building))return details[building].rows.reduce((sum,row)=>{const mode=closestSleepMode(building,row.lv),p=mode?prodInfo(building,row.lv,mode):null,b=Math.max(0,parseFloat(row.count)||0);return sum+(p?((p[fn]||0)*count*b):0);},0);const st=state[building],mode=closestSleepMode(building,st.lv),p=mode?prodInfo(building,st.lv,mode):null;return p?((p[fn]||0)*count*Math.max(0,parseFloat(st.bldgs)||0)):0;}
 function sleepNeed(building){const use=(b,k)=>requiredQuantity(sleepUse(b,k));if(building==='쌀 농장')return use('실 가공소','rice')+use('점토 가공소','rice')+use('비단 작업장','rice')+use('도자기 작업장','rice');if(building==='누에 숲')return use('실 가공소','sub');if(building==='고령토 채석장')return use('점토 가공소','sub');if(building==='실 가공소')return use('비단 작업장','sub');if(building==='점토 가공소')return use('도자기 작업장','sub');return 0;}
 function prepConsumption(building){const use=(b,k)=>requiredQuantity(prepUse(b,k));if(building==='쌀 농장')return use('실 가공소','rice')+use('점토 가공소','rice')+use('비단 작업장','rice')+use('도자기 작업장','rice');if(building==='누에 숲')return use('실 가공소','sub');if(building==='고령토 채석장')return use('점토 가공소','sub');if(building==='실 가공소')return use('비단 작업장','sub');if(building==='점토 가공소')return use('도자기 작업장','sub');return 0;}
-function resourceStock(building){return parseFloat(state[building]?.stock)||0;}
+function resourceStock(building){return (parseFloat(state[building]?.stock)||0)+(resourceQuestTotals(wStock.questRewards)[building]||0);}
 function sleepCurrentPower(building){const h=sleepPrepHours(),base=powerBenchmarkRate(building);if(!(base>0))return null;if(!(h>0))return 0;return prepOutput(building)/(base*h)*100;}
 function sleepResourcePower(building){const h=sleepPrepHours(),need=sleepNeed(building),stock=resourceStock(building),beforeUse=prepConsumption(building),produced=availableQuantity(prepOutput(building)),projected=stock+produced-beforeUse,remain=projected-need,base=powerBenchmarkRate(building),current=sleepCurrentPower(building),requiredProduction=Math.max(0,beforeUse+need-stock);let needed;if(requiredProduction<=1e-10)needed=0;else if(!(h>0&&base>0))needed=null;else needed=requiredProduction/(base*h)*100;const diff=Number.isFinite(current)&&Number.isFinite(needed)?current-needed:null;return {building,current,needed,diff,need,projected,remain};}
 function sleepRow(building,index){const a=sleepResourcePower(building),shown=a.diff===null?null:Math.round(a.diff*10)/10,cls=shown===null?'':(a.diff<-1e-8?'remain-bad':'remain-ok'),divider=index===3?' class="divider-top"':'';return '<tr'+divider+'><td>'+displayName(building)+'</td><td class="num calc '+cls+'">'+(a.diff===null?'운영 시간 확인':fmtPowerDifference(a.diff))+'</td><td class="num calc">'+fmtPower(a.current)+'</td><td class="num calc">'+(a.needed===null?'—':fmtPower(a.needed))+'</td><td class="num calc">'+fmtQty(a.need)+'</td><td class="num calc">'+fmtQty(a.projected)+'</td><td class="num calc">'+fmtQty(a.remain)+'</td></tr>';}
@@ -860,7 +876,7 @@ function renderPlanCurrency(){
   document.getElementById('planCurrencyStock').value=fmtCompactInput(stock);
   document.getElementById('planCurrencyPerHourInput').value=perHour;
   const hInput=document.getElementById('planCurrencyHours');hInput.value=manual?String(planState.currencyHours):'';hInput.placeholder='기본';hInput.title='비워두면 생산 계산기의 기본 운영 시간 '+fmtHours(settings.baseH)+' h를 사용합니다.';
-  const projected=availableQuantity(stock+perHour*hours);
+  const projected=availableQuantity(stock+resourceQuestCurrency()+perHour*hours);
   const projectedEl=document.getElementById('planCurrencyProjected');if(projectedEl)projectedEl.textContent=fmtQty(projected);
   return {perHour,hours,projected};
 }
@@ -929,6 +945,10 @@ function renderViewModes(){
 function renderAll(){renderQuestRewards();renderBonus();renderTables();renderWonder();renderSleepReserve();renderPower();renderConversion();renderWonderContext();renderDetailLaunchers();renderPlan();renderViewModes();postSize();}
 function incrementStepInput(input,delta){let cur=effectiveStepValue(input);let next=Math.round((cur+delta)*1000000)/1000000;const min=input.min!==''?parseFloat(input.min):null,max=input.max!==''?parseFloat(input.max):null;if(min!==null&&!isNaN(min))next=Math.max(min,next);if(max!==null&&!isNaN(max))next=Math.min(max,next);input.value=String(next);input.dispatchEvent(new Event('change',{bubbles:true}));}
 
+bindResourceQuests((id,checked)=>{
+ wStock.questRewards={...wStock.questRewards,[id]:checked};
+ renderAll();saveState();
+});
 const prodPanel=document.getElementById('panel-prod');
 prodPanel.addEventListener('change',e=>{
  const key=e.target.dataset.questReward;
@@ -1138,7 +1158,7 @@ function labelUITables(){
 }
 function metricUI(label,value,cls='',support=''){return '<div class="metric"><span>'+label+'</span><strong class="'+cls+'">'+value+'</strong>'+(support?'<span class="support">'+support+'</span>':'')+'</div>';}
 function updateUISummaries(){
- const stock=planState.currencyStock||0,rate=planState.currencyPerHour||0,h=planState.currencyHoursManual&&planState.currencyHours!==''?Number(planState.currencyHours):settings.baseH,projected=availableQuantity(stock+rate*h),cost=planConstructionCost(),research=planResearchCost(),remaining=projected-cost-research;
+ const stock=(planState.currencyStock||0)+resourceQuestCurrency(),rate=planState.currencyPerHour||0,h=planState.currencyHoursManual&&planState.currencyHours!==''?Number(planState.currencyHours):settings.baseH,projected=availableQuantity(stock+rate*h),cost=planConstructionCost(),research=planResearchCost(),remaining=projected-cost-research;
  const budget=unifiedBudgetHtml();if(byId('budgetSummary').innerHTML!==budget)byId('budgetSummary').innerHTML=budget;
  const old=byId('maxLv').textContent;
 
@@ -1296,7 +1316,7 @@ function refreshChinaCityNumbers(){
  const texts={planWorkersRemain:fmtSignedPower(remain)+'명',planWorkersAvailable:fmtCount(supply.total)+'명',planWorkersTotal:fmtCount(workers.total)+'명',planWorkersHomes:fmtCount(supply.homes)+'명',planWorkersWonder:fmtCount(supply.wonder)+'명',planWorkersBase:fmtCount(workers.base)+'명',planWorkersRice:fmtCount(workers.rice)+'명',planWorkersProcessors:fmtCount(workers.processor)+'명',planWorkersWorkshops:fmtCount(workers.workshop)+'명',planAreaUsageRate:fmtPower(area?used/area*100:0)+'%',planTotalExpansionsTable:fmtQty(plots)+'칸',planTotalAreaTable:fmtQty(area),planUsedAreaTable:fmtCount(used),planRemainAreaTable:fmtCount(area-used)+' ('+fmtPower((area-used)/16)+'칸)'};
  for(const [id,text]of Object.entries(texts))if(byId(id))byId(id).textContent=text;
  for(const [id,n]of [['planWorkersRemain',remain],['planRemainAreaTable',area-used]]){const cell=byId(id);cell.classList.toggle('remain-ok',n>=0);cell.classList.toggle('remain-bad',n<0);}
- const h=planState.currencyHoursManual&&planState.currencyHours!==''?Number(planState.currencyHours):settings.baseH;byId('planCurrencyProjected').textContent=fmtQty(availableQuantity(planState.currencyStock+planState.currencyPerHour*h));
+ const h=planState.currencyHoursManual&&planState.currencyHours!==''?Number(planState.currencyHours):settings.baseH;byId('planCurrencyProjected').textContent=fmtQty(availableQuantity(planState.currencyStock+resourceQuestCurrency()+planState.currencyPerHour*h));
  for(const item of CITY_PLAN_DATA.areaBuildings){const row=document.querySelector('#tArea tr[data-area-key="'+item.key+'"]');if(!row)continue;const count=planBuildingCount(item);row.children[4].textContent=item.providesWorkers?'확보 '+fmtCount(count*item.providesWorkers):typeof item.workers==='number'?'필요 '+fmtCount(count*item.workers):'—';row.children[3].textContent=fmtCount(count*item.w*item.l);}
  const total=planConstructionCost();byId('planConstructionTotal').textContent=constructionTotalLabel();
  for(const r of planState.constructionRows){const row=document.querySelector('[data-construction-row="'+r.id+'"]');const cost=row?.querySelector('.construction-cost-cell>span');if(cost)cost.textContent=constructionCostLabel(r.key,constructionUnitCost(r.key,r.currentLv,r.lv)*r.count);}
@@ -1362,7 +1382,8 @@ function commitLiveConstructionInput(el,value){
  else if(field==='lv')row.lv=Math.max(row.currentLv,clamp(Math.floor(value)||1,1,6));
  else if(field==='count')row.count=Math.floor(value);
 }
-function unifiedBudgetValues(){const hours=planState.currencyHoursManual&&planState.currencyHours!==''?Number(planState.currencyHours):settings.baseH,production=availableQuantity(planState.currencyPerHour*hours),secured=availableQuantity(planState.currencyStock)+production,build=constructionTotals(),research=planResearchCost(),required=build.wuZhu+research;return {hours,production,secured,build,research,required,remaining:secured-required};}
+function resourceQuestCurrency(){return resourceQuestTotals(wStock.questRewards)['오수전']||0;}
+function unifiedBudgetValues(){const hours=planState.currencyHoursManual&&planState.currencyHours!==''?Number(planState.currencyHours):settings.baseH,production=availableQuantity(planState.currencyPerHour*hours),secured=availableQuantity(planState.currencyStock)+resourceQuestCurrency()+production,build=constructionTotals(),research=planResearchCost(),required=build.wuZhu+research;return {hours,production,secured,build,research,required,remaining:secured-required};}
 function unifiedBudgetHtml(){const q=unifiedBudgetValues();return metricUI('총 확보 오수전',fmtQty(q.secured))+metricUI('총 필요 오수전',fmtQty(q.required))+metricUI('계획 후 잔여/부족',fmtQty(q.remaining),q.remaining<0?'bad':'good');}
 function renderUnifiedCity(){
  const workers=planWorkerUsage(),available=planWorkerAvailability(),plots=CITY_PLAN_DATA.initialExpansions+planProgressionInfo().count+planState.gemExpansions,totalArea=plots*16,used=planUsedArea(),area=totalArea-used,q=unifiedBudgetValues();
@@ -1372,11 +1393,11 @@ function renderUnifiedCity(){
  byId('areaStatus').textContent='사용 '+fmtCount(used)+' / 전체 '+fmtQty(totalArea)+' 면적 · 총 영토 '+fmtQty(plots)+'칸 (1칸 = 16면적)';
  const meter=byId('areaUsage');if(meter){meter.max=Math.max(1,totalArea);meter.value=Math.max(0,Math.min(used,totalArea));meter.setAttribute('aria-valuetext','전체 '+fmtQty(totalArea)+' 중 '+fmtCount(used)+' 사용');meter.classList.toggle('over-capacity',used>totalArea);}
  const expansion=byId('expansionStatus');if(expansion){const auto=planProgressionInfo(),future=(CITY_PLAN_DATA.progressionRewards[settings.wonder]||[]).find(r=>r.level>settings.wLv);expansion.textContent='기본 '+CITY_PLAN_DATA.initialExpansions+'칸 + 진행 보상 '+auto.count+'칸 + 보석 '+fmtCount(planState.gemExpansions)+'칸'+(future?' · 다음 확장 Lv.'+future.level+' (+'+future.amount+'칸)':' · 진행 보상 모두 적용');}
- const budgetRows=byId('budgetBreakdown');if(budgetRows)budgetRows.innerHTML='<div><span>현재 보유</span><b>'+fmtQty(planState.currencyStock)+'</b></div><div><span>예상 생산 ('+fmtHours(q.hours)+'h)</span><b>'+(q.production?'+':'')+fmtQty(q.production)+'</b></div><div><span>건설 비용</span><a href="#constructionCard" aria-label="건설 비용 '+fmtQty(q.build.wuZhu)+' 오수전 확인">'+(q.build.wuZhu?'−':'')+fmtQty(q.build.wuZhu)+'</a></div><div><span>목표 연구 비용</span><a href="#researchCard" aria-label="목표 연구 비용 '+fmtQty(q.research)+' 오수전 확인">'+(q.research?'−':'')+fmtQty(q.research)+'</a></div>';
+ const budgetRows=byId('budgetBreakdown');if(budgetRows)budgetRows.innerHTML='<div><span>현재 보유</span><b>'+fmtQty(planState.currencyStock+resourceQuestCurrency())+'</b></div><div><span>예상 생산 ('+fmtHours(q.hours)+'h)</span><b>'+(q.production?'+':'')+fmtQty(q.production)+'</b></div><div><span>건설 비용</span><a href="#constructionCard" aria-label="건설 비용 '+fmtQty(q.build.wuZhu)+' 오수전 확인">'+(q.build.wuZhu?'−':'')+fmtQty(q.build.wuZhu)+'</a></div><div><span>목표 연구 비용</span><a href="#researchCard" aria-label="목표 연구 비용 '+fmtQty(q.research)+' 오수전 확인">'+(q.research?'−':'')+fmtQty(q.research)+'</a></div>';
  const useBase=byId('currencyUseBase');if(useBase)useBase.hidden=planState.currencyHoursManual!==true;
  const basis=byId('currencyTimeBasis');if(basis)basis.textContent=planState.currencyHoursManual?'직접 설정한 운영 시간 사용':'생산 계산기의 기본 운영 시간 '+fmtHours(settings.baseH)+'h 사용';
  byId('territoryBonusLv').textContent='Lv.'+settings.wLv;
- byId('currencyBreakdown').textContent='현재 보유 '+fmtQty(planState.currencyStock)+' + 예상 생산 '+fmtQty(q.production)+' − 건설 '+fmtQty(q.build.wuZhu)+' − 목표 연구 '+fmtQty(q.research)+' 오수전';
+ byId('currencyBreakdown').textContent='현재 보유 '+fmtQty(planState.currencyStock+resourceQuestCurrency())+' + 예상 생산 '+fmtQty(q.production)+' − 건설 '+fmtQty(q.build.wuZhu)+' − 목표 연구 '+fmtQty(q.research)+' 오수전';
  const premium=byId('premiumBudget');premium.hidden=q.build.premium===0;premium.textContent='별도 필요 보석 '+fmtQty(q.build.premium);
  byId('planConstructionTotal').textContent=constructionTotalLabel(q.build);
  syncUnifiedCompositionView();
