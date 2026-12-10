@@ -229,9 +229,11 @@ button.info-tip.unavailable-value{border:0!important;border-radius:3px;backgroun
 .quest-rewards{display:flex;align-items:center;gap:8px;margin:8px 0 12px}
 .quest-rewards[hidden]{display:none}
 .quest-rewards>.quest-reward-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:6px;flex:1;min-width:0}
-.quest-reward-options>label{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:center;gap:8px;min-width:0;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel,#fffdf7);cursor:pointer}
-.quest-reward-options>label>input[type="checkbox"]{inline-size:18px;block-size:18px;min-inline-size:18px;min-height:18px!important;max-height:18px;margin:0;accent-color:var(--primary,var(--blue))}
-.quest-reward-options>label>span{display:flex;align-items:baseline;gap:2px 10px;flex-wrap:wrap;min-width:0;line-height:1.35;word-break:keep-all}
+.quest-reward-option{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px;min-width:0;min-height:44px;padding-inline-end:10px;border:1px solid var(--line);border-radius:6px;background:var(--panel,#fffdf7);}
+.quest-reward-option>label{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:center;gap:8px;min-width:0;min-height:42px;padding:6px 4px 6px 10px;cursor:pointer}
+.quest-reward-option>button.info-tip{margin:0 0 0 2px}
+.quest-reward-option>label>input[type="checkbox"]{inline-size:18px;block-size:18px;min-inline-size:18px;min-height:18px!important;max-height:18px;margin:0;accent-color:var(--primary,var(--blue))}
+.quest-reward-option>label>span{display:flex;align-items:baseline;gap:2px 10px;flex-wrap:wrap;min-width:0;line-height:1.35;word-break:keep-all}
 .quest-rewards label small{font-size:13px;color:var(--blue,var(--primary))}
 .quest-reward-badge[hidden]{display:none}
 .quest-reward-badge{display:block;margin-top:3px;font-size:12px;font-weight:700;color:inherit}
@@ -567,7 +569,7 @@ button.info-tip.unavailable-value{border:0!important;border-radius:3px;backgroun
 </div>
 
 <dialog id="photoImportDialog" aria-labelledby="photoImportTitle"><div class="modalhead"><h2 id="photoImportTitle">게임 사진으로 입력</h2><button id="photoImportClose" type="button">닫기</button></div><p class="photo-description">건물 목록과 보유량 화면을 한 번에 선택하세요. 분석한 값은 확인 후 적용할 수 있습니다. 가로형 게임 사진을 올려 주세요. 목록을 나눠 찍어도 겹치는 건물은 한 번만 집계합니다.</p><div class="photo-files"><div class="photo-file"><label for="photoFiles">게임 사진<input id="photoFiles" type="file" accept="image/*" multiple></label></div></div><div class="bar photo-scan-actions"><button id="photoScan" type="button">사진 분석</button><button id="photoReset" type="button" disabled>선택 초기화</button><span class="status" id="photoStatus" role="status" aria-live="polite"></span></div><div id="photoReviewActions" class="bar photo-review-actions" hidden><button id="photoCheckAll" type="button" disabled>전체 체크</button><button id="photoApply" type="button" disabled>적용</button></div><div id="photoReview" class="photo-review"></div><p class="photo-description">사진에 나온 레벨의 건물 수를 갱신합니다. 기존 생산 주기와 운영 시간은 유지됩니다.</p></dialog>
-<script src="resource-quests.js?v=20261209f"></script>
+<script src="resource-quests.js?v=20261210-conditions"></script>
 <script>
 // Heroes of History Wiki, Allied Cultures → Quests, all three China events.
 const QUEST_REWARDS=[
@@ -598,7 +600,7 @@ function renderQuestRewards(){
 }
 document.getElementById('questRewardOptions').innerHTML=QUEST_REWARDS.map(({product,amount,title})=>{
  const name=product==='silk'?'비단':'도자기';
- return '<label><input type="checkbox" data-quest-reward="'+product+'-'+amount+'"><span><strong>'+title+'</strong><small>'+name+' +'+fmtQty(amount)+'</small></span></label>';
+ return questRewardOption(product+'-'+amount, title, name+' +'+fmtQty(amount), '<input type="checkbox" data-quest-reward="'+product+'-'+amount+'">');
 }).join('');
 function questRewardBadge(product){
  const amount=questBonus(product)||(resourceQuestTotals(wStock.questRewards)[product]||0);

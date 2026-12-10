@@ -5,6 +5,29 @@ const RESOURCE_QUEST_GROUPS = [
 const RESOURCE_QUEST_LABELS = {"쌀 농장":"쌀","누에 숲":"누에고치","고령토 채석장":"고령토"};
 const RESOURCE_QUEST_CURRENCY = "오수전";
 
+// Completion requirements paraphrased from https://heroesofhistory.wiki/allied-cultures#quests
+const QUEST_CONDITIONS = {
+  "raw-7-2": "남쪽 고령토 구역 해금 및 Lv.4 고령토 채석장 1개 보유.",
+  "raw-7-3": "Lv.4 점토 가공소 1개 및 Lv.4 도자기 작업장 1개 보유.",
+  "raw-7-5": "중국 기술 20개 연구 완료 및 Lv.5 건물 5개 보유.",
+  "raw-7-6": "중국 기술 22개 연구 완료 및 Lv.6 건물 10개 보유.",
+  "silk-250": "‘전담 노동력’ 연구 완료 및 남쪽 누에 숲 구역 해금.",
+  "silk-500": "남쪽 다리 공사 3단계 모두 완료.",
+  "porc-1000": "전체 7단계 완료. 마지막 단계는 중국 기술 25개 연구 완료 및 Lv.6 건물 18개 보유.",
+  "silk-2000": "동쪽 다리 공사 3단계 모두 완료.",
+};
+
+function questRewardOption(id, title, amounts, checkboxMarkup) {
+  const condition = QUEST_CONDITIONS[id];
+  const escape = value => value.replace(/[&"<>]/g, char => ({'&':'&amp;', '"':'&quot;', '<':'&lt;', '>':'&gt;'}[char]));
+  const help = condition
+    ? '<button type="button" class="info-tip" aria-label="' + escape(title + ' 완료 조건') +
+      '" data-tip="' + escape(condition) + '">i</button>'
+    : '';
+  return '<div class="quest-reward-option"><label>' + checkboxMarkup + '<span><strong>' +
+    escape(title) + '</strong><small>' + escape(amounts) + '</small></span></label>' + help + '</div>';
+}
+
 const RESOURCE_QUEST_ITEMS = Object.fromEntries(
   RESOURCE_QUEST_GROUPS.flatMap(([, entries]) => entries.map(([id, , items]) => [id, items]))
 );
@@ -44,8 +67,8 @@ function renderResourceQuests(selected, available = true, sharedRewards = []) {
     const options = panel.querySelector('.quest-reward-options');
     if (!options.hasChildNodes()) {
       options.innerHTML = rows.map(([id, title, amounts]) =>
-        '<label><input type="checkbox" data-resource-quest="' + id + '">' +
-        '<span><strong>' + title + '</strong><small>' + formatResourceQuestItems(amounts) + '</small></span></label>'
+        questRewardOption(id, title, formatResourceQuestItems(amounts),
+          '<input type="checkbox" data-resource-quest="' + id + '">')
       ).join('');
     }
     const selections = new Map(rows.map(([id, , , checked]) => [id, checked]));
