@@ -107,6 +107,7 @@ button.info-tip.unavailable-value{border:0!important;border-radius:3px;backgroun
  .tabs{padding-top:6px;gap:4px}.tabs .tab{min-height:48px;line-height:1.4;font-size:14px;padding:10px 4px}
  .mobile-section-nav{flex-wrap:wrap;overflow:visible;gap:6px}.mobile-section-nav a,#panel-plan>.mobile-section-nav a{min-height:40px;padding:8px 11px}
  #prodSettings .section-title-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:14px}
+ #panel-prod #prodSettings[data-prod-settings]>.section-title-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  #prodSettings .title-actions{display:contents}#prodSettings h2{white-space:normal;min-width:0;padding:8px;font-size:18px;line-height:1.5}
  #prodSettings #photoImportBtn{grid-column:2;grid-row:1;width:100%;height:auto;min-height:44px;white-space:normal}
  #prodSettings #saveDefaultBtn,#prodSettings #loadSavedBtn,#prodSettings #resetBtn,#prodSettings #prodViewToggle{width:100%;justify-self:stretch;min-width:0;white-space:normal;font-size:13px;height:auto;min-height:44px;padding:7px}
@@ -365,7 +366,8 @@ button.info-tip.unavailable-value{border:0!important;border-radius:3px;backgroun
  main .panel :is(.sectionbar,.section-title-row,.production-section-title){min-width:0}
  main .panel :is(.sectionbar,.section-title-row,.production-section-title) h2{min-width:0;max-width:100%;word-break:keep-all;overflow-wrap:anywhere}
  main .panel :is(.sectionbar,.section-title-row) :is(.settings-actions,.title-actions){min-width:0;flex-wrap:wrap}
- main .panel :is(.sectionbar,.section-title-row) button:not(.info-tip){min-height:44px;max-width:100%;white-space:normal}
+ body main .panel .info-tip{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;vertical-align:middle;width:18px;height:18px;min-width:18px;min-height:18px;max-height:18px;flex:0 0 18px;margin-left:5px;padding:0;border-radius:50%;font-family:inherit;font-size:11px;font-weight:700;line-height:1}
+main .panel :is(.sectionbar,.section-title-row) button:not(.info-tip){min-height:44px;max-width:100%;white-space:normal}
  main .panel :is(input[type=number],input[type=text],select):not([type=checkbox]){font-size:16px}
  main .panel input[data-k=hourlyRate]{width:100%;max-width:100%;min-width:0;min-height:44px}
  main .panel .detail-badge:is(button){min-height:44px;white-space:normal;overflow-wrap:anywhere}
@@ -383,18 +385,39 @@ button.info-tip.unavailable-value{border:0!important;border-radius:3px;backgroun
  #photoImportDialog .photo-readings{grid-template-columns:minmax(0,1fr)}
 }
 </style>
+<style>
+#panel-prod :is(#prodSettings,#productionSettings)[data-prod-settings] button[data-setting-action="save"] {
+  box-sizing:border-box;
+  height:44px;
+  min-height:44px;
+  padding:8px 12px;
+  border-radius:8px;
+  font-size:14px;
+  line-height:1.35;
+}
+@media(max-width:720px) {
+  #panel-prod :is(#prodSettings,#productionSettings)[data-prod-settings] button[data-setting-action="save"] {
+    grid-area:2/1;
+    width:100%;
+    min-width:0;
+    padding:7px;
+    font-size:13px;
+    white-space:normal;
+  }
+}
+</style>
 </head>
 <body><main>
 <h1>중국 문명 시뮬레이터</h1>
 <div class="legend"><div class="legend-item"><span class="legend-box legend-input"></span>입력 가능 (노란색)</div><div class="legend-item"><span class="legend-box legend-calc"></span>자동 계산</div></div>
 <nav class="tabs" aria-label="계산기 탭"><button class="tab active" data-tab="prod">생산 계산기</button><button class="tab" data-tab="wonder">불가사의 목표</button><button class="tab" data-tab="plan">도시 관리</button></nav>
 <div id="panel-prod" class="panel active">
-<section class="card" id="prodSettings"><div class="section-title-row"><h2>생산 설정</h2></div><div class="settings">
+<section class="card" id="prodSettings" data-prod-settings><div class="section-title-row"><h2>생산 설정</h2></div><div class="settings">
     <label>불가사의</label><select id="wonder"><option>자금성</option><option>병마용</option><option>만리장성</option></select>
     <label>보너스 적용 레벨</label><div class="step-wrap settings-step"><input type="number" id="wLv" class="step-one" min="0" max="50" step="1" value="0"><div class="step-controls"><button type="button" class="step-btn" data-delta="1">▲</button><button type="button" class="step-btn" data-delta="-1">▼</button></div></div>
     <label>기본 운영 시간(h)</label><div class="step-wrap"><input type="number" id="baseH" class="step-one" min="0" step="any" value="0"><div class="step-controls"><button type="button" class="step-btn" data-delta="1">▲</button><button type="button" class="step-btn" data-delta="-1">▼</button></div></div>
     <button id="prodViewToggle" type="button" class="save-default-btn view-toggle-btn" aria-expanded="false">상세 보기</button>
-    <button id="saveDefaultBtn" class="save-default-btn" type="button">입력값 저장</button>
+    <button id="saveDefaultBtn" class="save-default-btn" data-setting-action="save" type="button">생산 입력값 저장</button>
     <button id="resetBtn" type="button" class="reset-btn">초기화</button><span id="resetStatus" class="reset-status" role="status" aria-live="polite"></span>
   </div>
   <div id="bonusSummary" class="summary production-summary"></div><div class="bonus-box" id="bonusBox" hidden></div>
