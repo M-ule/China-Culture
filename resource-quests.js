@@ -7,14 +7,14 @@ const RESOURCE_QUEST_CURRENCY = "오수전";
 
 // Completion requirements paraphrased from https://heroesofhistory.wiki/allied-cultures#quests
 const QUEST_CONDITIONS = {
-  "raw-7-2": "남쪽 고령토 구역을 열고 Lv.4 고령토 채석장 1개를 보유하세요.",
+  "raw-7-2": "남쪽 고령토 구역 해금 및 Lv.4 고령토 채석장 1개 보유.",
   "raw-7-3": "Lv.4 점토 가공소 1개 및 Lv.4 도자기 작업장 1개 보유.",
-  "raw-7-5": "중국 기술 20개를 연구하고 Lv.5 건물 5개를 보유하세요.",
-  "raw-7-6": "중국 기술 22개를 연구하고 Lv.6 건물 10개를 보유하세요.",
-  "silk-250": "‘전담 노동력’을 연구하고 남쪽 누에 숲 구역을 여세요.",
-  "silk-500": "남쪽 다리의 공사를 3단계까지 완료하세요.",
-  "porc-1000": "전체 7단계를 완료하세요. 마지막 단계에서는 중국 기술 25개를 연구하고 Lv.6 건물 18개를 보유해야 합니다.",
-  "silk-2000": "동쪽 다리의 공사를 3단계까지 완료하세요.",
+  "raw-7-5": "중국 기술 20개 연구 완료 및 Lv.5 건물 5개 보유.",
+  "raw-7-6": "중국 기술 22개 연구 완료 및 Lv.6 건물 10개 보유.",
+  "silk-250": "‘전담 노동력’ 연구 완료 및 남쪽 누에 숲 구역 해금.",
+  "silk-500": "남쪽 다리 공사 3단계 모두 완료.",
+  "porc-1000": "전체 7단계 완료. 마지막 단계 조건은 중국 기술 25개 연구 완료 및 Lv.6 건물 18개 보유.",
+  "silk-2000": "동쪽 다리 공사 3단계 모두 완료.",
 };
 
 function questRewardOption(id, title, amounts, checkboxMarkup) {
