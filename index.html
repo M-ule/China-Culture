@@ -590,6 +590,19 @@ body main .panel .summary .metric>span{font-size:14px;font-weight:400;line-heigh
  body main .panel :is(.sectionbar,.section-title-row){gap:8px;margin-bottom:12px}
 }
 </style>
+<style>
+#cityQuestCard{scroll-margin-top:76px}
+.city-quest-group{border-top:1px solid var(--line);padding-top:4px}
+.city-quest-group>summary{cursor:pointer;min-height:44px;padding:12px 4px;line-height:1.5;font-weight:600}
+.city-quest-group>summary:focus-visible{outline:3px solid #dfa24c;outline-offset:2px}
+.city-quest-steps{margin:0;padding:0 0 0 2em}
+.city-quest-steps>li{padding:6px 0}
+.city-quest-steps>li+li{border-top:1px solid var(--line)}
+.city-quest-step,.city-quest-completion{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.city-quest-step strong,.city-quest-completion strong{color:var(--primary,var(--blue,inherit))}
+.city-quest-completion{margin:4px 0 12px;padding:8px 12px;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+@media(max-width:720px){#cityQuestCard{scroll-margin-top:70px}}
+</style>
 </head>
 <body><main>
 <h1>중국 문명 시뮬레이터</h1>
@@ -709,6 +722,11 @@ body main .panel .summary .metric>span{font-size:14px;font-weight:400;line-heigh
   <div class="table-wrap"><table id="tArea"><thead><tr><th>건물</th><th>건물 수</th><th>가로×세로</th><th>면적 합계</th><th>일꾼</th></tr></thead><tbody></tbody></table></div>
   </section>
 
+<section class="card" id="cityQuestCard" aria-labelledby="cityQuestTitle">
+ <div class="section-title-row"><h2 id="cityQuestTitle">퀘스트 보상</h2></div>
+ <p id="cityQuestContext" class="note"></p>
+ <div id="cityQuestGroups"></div>
+</section>
 <section class="card" id="constructionCard">  <div class="section-title-row"><h2>건물 건설 비용</h2></div>
   <div class="table-wrap"><table id="tConstruction"><thead><tr><th>건물 종류</th><th>현재 레벨</th><th>목표 레벨</th><th>건설 수</th><th>누적 비용</th><th>삭제</th></tr></thead><tbody></tbody></table></div>
   <div class="construction-toolbar"><button type="button" id="constructionAdd" class="construction-add">항목 추가</button></div><p class="costbox">누적 비용 <b id="planConstructionTotal">0 오수전</b></p>
@@ -776,7 +794,7 @@ body main .panel .summary .metric>span{font-size:14px;font-weight:400;line-heigh
 </div>
 
 <dialog id="photoImportDialog" aria-labelledby="photoImportTitle"><div class="modalhead"><h2 id="photoImportTitle">게임 사진으로 입력</h2><button id="photoImportClose" type="button">닫기</button></div><p class="photo-description">건물 목록과 보유량 화면을 한 번에 선택하세요. 분석한 값은 확인 후 적용할 수 있습니다. 가로형 게임 사진을 올려 주세요. 목록을 나눠 찍어도 겹치는 건물은 한 번만 집계합니다.</p><div class="photo-files"><div class="photo-file"><label for="photoFiles">게임 사진<input id="photoFiles" type="file" accept="image/*" multiple></label></div></div><div class="bar photo-scan-actions"><button id="photoScan" type="button">사진 분석</button><button id="photoReset" type="button" disabled>선택 초기화</button><span class="status" id="photoStatus" role="status" aria-live="polite"></span></div><div id="photoReviewActions" class="bar photo-review-actions" hidden><button id="photoCheckAll" type="button" disabled>전체 체크</button><button id="photoApply" type="button" disabled>적용</button></div><div id="photoReview" class="photo-review"></div><p class="photo-description">사진에 나온 레벨의 건물 수를 갱신합니다. 기존 생산 주기와 운영 시간은 유지됩니다.</p></dialog>
-<script src="resource-quests.js?v=20261210-noun-help"></script>
+<script src="resource-quests.js?v=20261211-city-questlines"></script>
 <script>
 // Heroes of History Wiki, Allied Cultures → Quests, all three China events.
 const QUEST_REWARDS=[
@@ -1291,7 +1309,7 @@ function renderViewModes(){
   const pb=document.getElementById('prodViewToggle');if(pb){pb.textContent=prodOpen?'상세 닫기 ▲':'상세 보기 ▼';pb.setAttribute('aria-expanded',String(prodOpen));}
   const wb=document.getElementById('wonderViewToggle');if(wb){wb.textContent=wonderOpen?'상세 닫기 ▲':'상세 보기 ▼';wb.setAttribute('aria-expanded',String(wonderOpen));}
 }
-function renderAll(){renderQuestRewards();renderBonus();renderTables();renderWonder();renderSleepReserve();renderPower();renderConversion();renderWonderContext();renderDetailLaunchers();renderPlan();renderViewModes();postSize();}
+function renderAll(){renderCityQuestlines(settings.wonder, postSize);renderQuestRewards();renderBonus();renderTables();renderWonder();renderSleepReserve();renderPower();renderConversion();renderWonderContext();renderDetailLaunchers();renderPlan();renderViewModes();postSize();}
 function incrementStepInput(input,delta){let cur=effectiveStepValue(input);let next=Math.round((cur+delta)*1000000)/1000000;const min=input.min!==''?parseFloat(input.min):null,max=input.max!==''?parseFloat(input.max):null;if(min!==null&&!isNaN(min))next=Math.max(min,next);if(max!==null&&!isNaN(max))next=Math.min(max,next);input.value=String(next);input.dispatchEvent(new Event('change',{bubbles:true}));}
 
 bindResourceQuests((id,checked)=>{
@@ -1767,7 +1785,7 @@ function improveCityLayout(){
  const note=document.createElement('p');note.className='city-section-note';note.textContent='주택 수를 입력하세요. 생산 건물은 생산 계산기와 연동됩니다.';composition.querySelector('.section-title-row').after(note);
  byId('buildingReset').textContent='건물 수 기본값 복원';byId('buildingReset').title='직접 입력한 건물 수를 기본값으로 되돌립니다. 호화 쌀 농장은 0채로 돌아가며 주택 입력값은 유지됩니다.';
  const territory=city.querySelector('.territory-section');territory.id='territorySettings';territory.insertAdjacentHTML('beforeend','<progress id="areaUsage" aria-label="영토 면적 사용량" max="1" value="0"></progress><p id="expansionStatus" class="city-section-note"></p>');
- const nav=byId('panel-plan').querySelector('.mobile-section-nav');nav.innerHTML=[['cityOverviewCard','도시 현황'],['buildingComposition','주택·건물'],['currencyCard','오수전'],['constructionCard','건설 비용'],['researchCard','연구']].map(([id,name])=>'<a href="#'+id+'">'+name+'</a>').join('');
+ const nav=byId('panel-plan').querySelector('.mobile-section-nav');nav.innerHTML=[['cityOverviewCard','도시 현황'],['buildingComposition','주택·건물'],['currencyCard','오수전'],['cityQuestCard','퀘스트'],['constructionCard','건설 비용'],['researchCard','연구']].map(([id,name])=>'<a href="#'+id+'">'+name+'</a>').join('');
  const money=byId('currencyCard'),basis=document.createElement('p');basis.id='currencyTimeBasis';basis.className='city-section-note';const context=document.createElement('div');context.className='currency-time-context';const useBase=document.createElement('button');useBase.id='currencyUseBase';useBase.type='button';useBase.textContent='기본 시간 사용';useBase.addEventListener('click',()=>{const input=byId('planCurrencyHours');input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));});context.append(basis,useBase);money.querySelector('.bar').after(context);
  const breakdown=document.createElement('div');breakdown.id='budgetBreakdown';breakdown.className='budget-breakdown';byId('budgetSummary').after(breakdown);byId('currencyBreakdown').closest('details').hidden=true;
  const research=byId('researchCard');research.querySelector('.research-legend').hidden=false;
