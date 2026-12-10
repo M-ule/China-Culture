@@ -567,10 +567,33 @@ body :is(main,dialog) .quest-reward-option small,
 body main footer {font-size:var(--type-note)!important;}
 body dialog :is(.term-help-head,.modalhead,.detail-head)+p {font-size:var(--type-text)!important;}
 </style>
+<style id="china-page-layout-parity">
+body main{max-width:1440px;margin-left:auto;margin-right:auto;padding:24px}
+body main>h1{font-size:25px;font-weight:700;line-height:1.25;margin:0 0 12px}
+body main>.legend{display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin:0 0 16px;font-size:14px;font-weight:400;line-height:1.5}
+body main>.legend .legend-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+body main>.legend .legend-box{display:inline-block;box-sizing:border-box;flex:0 0 13px;width:13px;height:13px;border:1px solid var(--input-border);border-radius:2px;background:var(--input-bg)}
+body main>.tabs{display:flex;gap:6px;margin:16px 0}
+body main>.tabs>button{font-family:inherit;font-size:16px;font-weight:700;line-height:1.35;padding:12px 22px;border-radius:6px 6px 0 0;box-sizing:border-box}
+body main .panel .card{box-sizing:border-box;border-radius:8px;margin:14px 0;padding:18px;min-width:0;scroll-margin-top:70px}
+body main .panel h2{font-family:inherit;font-size:21px;line-height:1.45;font-weight:800;margin:0;padding:10px 15px;border-left:5px solid var(--primary);border-radius:3px;background:var(--soft);color:var(--primary)}
+body main .panel :is(.sectionbar,.section-title-row){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+body main .panel .summary .metric{box-sizing:border-box;min-width:0;border-radius:6px;padding:12px 16px;min-height:90px}
+body main .panel .summary .metric>span{font-size:14px;font-weight:400;line-height:1.5;margin-bottom:7px}
+@media(max-width:720px){
+ body main{padding:12px 8px}
+ body main>h1{font-size:22px}
+ body main>.tabs{gap:4px;padding-top:6px}
+ body main>.tabs>button{flex:1 1 0;min-width:0;min-height:48px;font-size:14px;line-height:1.4;padding:10px 4px}
+ body main .panel .card{padding:12px;margin:10px 0;scroll-margin-top:72px}
+ body main .panel h2{font-size:18px;padding:8px 10px}
+ body main .panel :is(.sectionbar,.section-title-row){gap:8px;margin-bottom:12px}
+}
+</style>
 </head>
 <body><main>
 <h1>중국 문명 시뮬레이터</h1>
-<div class="legend"><div class="legend-item"><span class="legend-box legend-input"></span>입력 가능 (노란색)</div><div class="legend-item"><span class="legend-box legend-calc"></span>자동 계산</div></div>
+<div class="legend"><span class="legend-item"><span class="legend-box legend-input" aria-hidden="true"></span>노란 칸에 입력</span></div>
 <nav class="tabs" aria-label="계산기 탭"><button class="tab active" data-tab="prod">생산 계산기</button><button class="tab" data-tab="wonder">불가사의 목표</button><button class="tab" data-tab="plan">도시 관리</button></nav>
 <div id="panel-prod" class="panel active">
 <section class="card" id="prodSettings" data-prod-settings><div class="section-title-row"><h2>생산 설정</h2></div><div class="settings">
@@ -1763,7 +1786,6 @@ function applyUnifiedLayout(){
  for(const table of document.querySelectorAll('table'))for(const th of table.querySelectorAll('thead th')){const label=th.textContent.trim();th.dataset.label=label;const help=columnHelpForTable(table.id,label);if(help&&!(table.id==='tConvert'&&label==='생산 방식'))th.insertAdjacentHTML('beforeend',' '+sharedHelpButton(label,help));}
 
  byId('prodSettings').querySelector('.sync-goal-level')?.remove();document.querySelector('.sync-goal-level')?.setAttribute('hidden','');
- const legend=document.querySelector('.legend');legend.innerHTML='<span class="legend-item"><span class="legend-box legend-input"></span>노란 칸에 입력</span>';
  byId('resetBtn').textContent='초기화';byId('prodViewToggle').textContent='상세 보기';
  const stash=document.createElement('div');stash.id='homeInputStash';stash.hidden=true;document.body.append(stash);stashHomeInputs();
  byId('tWorkers').querySelectorAll('.plan-input-row').forEach(row=>row.remove());byId('cityOverview').hidden=true;byId('cityDetailsToggle').hidden=true;
