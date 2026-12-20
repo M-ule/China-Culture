@@ -115,7 +115,7 @@ function dedupePhotoPages(){
 // candidate selection and manual edits; never keep the first visual guess.
 function reviewLabel(f){if(f.kind!=='building')return f.label;const b=BUILDINGS.find(b=>b.id===f.building);if(!b)return f.label;const lv=findings.find(g=>g.group===f.group&&g.field==='lv')?.value;return b.name+(Number.isInteger(lv)&&lv>=1&&lv<=6?' (Lv.'+lv+')':'')+(f.field==='lv'?' 레벨':' 수량');}
 function syncReviewLabels(group){for(const [i,f]of findings.entries()){if(!group||f.group!==group)continue;const label=reviewLabel(f),node=document.querySelector('[data-photo-label="'+i+'"]');if(node)node.textContent=label;for(const [selector,suffix]of [['[data-photo-value="'+i+'"]',' 인식값'],['[data-photo-check="'+i+'"]',' 적용']])document.querySelector(selector)?.setAttribute('aria-label',label+suffix);}}
-function render(){el('photoReview').innerHTML=findings.length?'<button type="button" id="photoSkipUncertain">확인 필요 항목 선택 해제</button><table class="photo-table"><thead><tr><th>적용</th><th>항목</th><th>인식값 · 수정 가능</th></tr></thead><tbody>'+findings.map((f,i)=>'<tr><td><input type="checkbox" data-photo-check="'+i+'" '+(f.value!==null&&!f.needsReview&&!findings.some(g=>g.group&&g.group===f.group&&(g.value===null||g.needsReview))?'checked ':'')+'aria-label="'+safeText(reviewLabel(f))+' 적용"></td><td><span data-photo-label="'+i+'">'+safeText(reviewLabel(f))+'</span>'+(f.needsReview?'<small class="photo-caution">추가 확인 필요</small>':'')+'</td><td><input type="text" inputmode="decimal" placeholder="직접 입력" data-photo-value="'+i+'" value="'+(f.value??'')+'" aria-label="'+safeText(reviewLabel(f))+' 인식값">'+(f.candidates?.length&&(f.needsReview||f.candidates.length>1)?'<div class="photo-candidates">'+f.candidates.map(n=>'<button type="button" data-photo-pick="'+i+'" data-photo-number="'+n+'" aria-pressed="'+(f.value===n)+'">'+n+'</button>').join('')+'</div>':'')+(f.preview?'<img class="photo-preview" src="'+f.preview+'" alt="'+safeText(reviewLabel(f))+' 원본 숫자 확대">':'')+'</td></tr>').join('')+'</tbody></table><p class="photo-description">인식값을 수정한 뒤 적용할 항목을 체크하세요. 건물은 레벨과 수량을 함께 선택하세요. 생산 계산기의 기존 상세 구성에서 사진에 없는 레벨은 유지됩니다.</p>':'';el('photoApply').disabled=!findings.length;}
+function render(){el('photoReview').innerHTML=findings.length?'<button type="button" id="photoSkipUncertain">확인 필요 항목 선택 해제</button><table class="photo-table"><thead><tr><th>적용</th><th>항목</th><th>인식값 · 수정 가능</th></tr></thead><tbody>'+findings.map((f,i)=>'<tr><td><input type="checkbox" data-photo-check="'+i+'" '+(f.value!==null&&!f.needsReview&&!findings.some(g=>g.group&&g.group===f.group&&(g.value===null||g.needsReview))?'checked ':'')+'aria-label="'+safeText(reviewLabel(f))+' 적용"></td><td><span data-photo-label="'+i+'">'+safeText(reviewLabel(f))+'</span>'+(f.needsReview?'<small class="photo-caution">추가 확인 필요</small>':'')+'</td><td><input type="text" inputmode="decimal" placeholder="직접 입력" data-photo-value="'+i+'" value="'+(f.value??'')+'" aria-label="'+safeText(reviewLabel(f))+' 인식값">'+(f.candidates?.length&&(f.needsReview||f.candidates.length>1)?'<div class="photo-candidates">'+f.candidates.map(n=>'<button type="button" data-photo-pick="'+i+'" data-photo-number="'+n+'" aria-pressed="'+(f.value===n)+'">'+n+'</button>').join('')+'</div>':'')+(f.preview?'<img class="photo-preview" src="'+f.preview+'" alt="'+safeText(reviewLabel(f))+' 원본 숫자 확대">':'')+'</td></tr>').join('')+'</tbody></table><p class="photo-description">인식값을 수정한 뒤 적용할 항목을 체크하세요. 건물은 레벨과 수량을 모두 체크한 행만 적용합니다. 체크를 해제한 항목의 기존 값은 유지됩니다.</p>':'';el('photoApply').disabled=!findings.length;}
 // Coordinates describe the wide Korean game layout at a reference height of 709px.
 function photoCrop(canvas,[x,y,w,h],threshold,light){
  const scale=canvas.height/709,cv=document.createElement('canvas');
@@ -303,12 +303,23 @@ function addMissing(kinds){
 }
 function apply(){
  if(busy)return;const selected=[];
- for(const box of el('photoReview').querySelectorAll('[data-photo-check]:checked')){const f=findings[Number(box.dataset.photoCheck)],n=quantity(document.querySelector('[data-photo-value="'+box.dataset.photoCheck+'"]').value);
+ const checked=[...el('photoReview').querySelectorAll('[data-photo-check]:checked')];
+ const selectedFields=new Set(checked.map(box=>findings[Number(box.dataset.photoCheck)]));
+ const selectedBuildings=new Map();
+ for(const f of selectedFields){
+  if(f.kind!=='building')continue;
+  if(!selectedBuildings.has(f.group))selectedBuildings.set(f.group,new Set());
+  selectedBuildings.get(f.group).add(f.field);
+ }
+ const applicable=checked.filter(box=>{
+  const f=findings[Number(box.dataset.photoCheck)],fields=selectedBuildings.get(f.group);
+  return f.kind!=='building'||(fields.has('lv')&&fields.has('count'));
+ });
+ for(const box of applicable){const f=findings[Number(box.dataset.photoCheck)],n=quantity(document.querySelector('[data-photo-value="'+box.dataset.photoCheck+'"]').value);
  if(n===null||f.field==='lv'&&(n<1||n>6)){status(reviewLabel(f)+' 값을 확인하세요.',true);return;}selected.push({...f,value:n});}
- if(!selected.length){status('확인한 항목에 체크해주세요.',true);return;}
+ if(!selected.length){status('보유량을 체크하거나 같은 건물의 레벨과 수량을 모두 체크하세요.',true);return;}
  const groups=new Map(),stocks=new Set();for(const f of selected){if(f.kind==='stock'){if(stocks.has(f.target)){status('같은 보유량은 하나만 선택하세요.',true);return;}stocks.add(f.target);continue;}if(!groups.has(f.group))groups.set(f.group,{building:f.building});groups.get(f.group)[f.field]=f.value;}
- for(const g of groups.values())if(g.lv===undefined||g.count===undefined){status('건물은 같은 항목의 레벨과 수량을 함께 선택하세요.',true);return;}
- for(const g of groups.values())if(findings.some(f=>f.kind==='building'&&f.building===g.building&&!groups.has(f.group))){status('이 건물의 다른 레벨도 모두 선택하세요. 일부만 적용하면 기존 구성이 누락될 수 있습니다.',true);return;}
+ const partialBuildings=new Set(findings.filter(f=>f.kind==='building'&&!groups.has(f.group)).map(f=>f.building));
  const byBuilding=new Map();for(const g of groups.values()){if(!byBuilding.has(g.building))byBuilding.set(g.building,[]);byBuilding.get(g.building).push(g);}
  for(const [id,rows]of byBuilding){const b=BUILDINGS.find(b=>b.id===id);const levels=new Set(rows.map(r=>r.lv));if(levels.size!==rows.length){status(b.name+'의 같은 레벨이 여러 번 선택되었습니다. 수량을 확인해 주세요.',true);return;}if(b.home&&levels.size>1){status(b.name+'의 여러 레벨 구성은 도시 관리에서 직접 확인해주세요.',true);return;}}
  // All validation completes before any state is changed.
@@ -316,7 +327,8 @@ function apply(){
  for(const [id,rows]of byBuilding){const b=BUILDINGS.find(b=>b.id===id),count=rows.reduce((s,r)=>s+r.count,0);
  if(b.home){planState.homes[b.home]={lv:rows[0].lv,count};delete planState.buildingOverrides[b.home];}
  else if(b.production){
-  const old=state[b.production],previous=details[b.production],active=previous?.enabled?previous.rows:[];
+  const old=state[b.production],previous=details[b.production];
+  const active=previous?.enabled?previous.rows:partialBuildings.has(id)&&old.bldgs>0?[{lv:old.lv,count:old.bldgs,mode:old.mode,hours:old.hours}]:[];
   const imported=new Map(rows.map(row=>[row.lv,row.count]));
   const updated=active.map(row=>imported.has(Number(row.lv))?{...row,count:0}:{...row});
   for(const {lv,count} of rows){
